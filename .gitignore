@@ -12,6 +12,7 @@ dist
 .env
 dist-ssr
 *.local
+opencode.json
 
 # Editor directories and files
 .vscode/*
@@ -23,3 +24,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+.vercel
+.env*

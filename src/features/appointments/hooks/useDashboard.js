@@ -1,21 +1,21 @@
 import { useState, useCallback } from 'react';
 import {DashboardRepository} from '../api/dashboard.repository';
 import {toast} from 'sonner';
-import { startofMonth, endOfMonth, format } from 'date-fns';
+import { startOfMonth, endOfMonth, format } from 'date-fns';
 
 export function useDashboard() {
     const [kpis, setKpis] = useState(null);
     const [byDependency, setByDependency] = useState([]);
-    const [monthlyTrends, setMonthlyTrends] = useState([]);
+    const [monthlyTrend, setMonthlyTrend] = useState([]);
     const [professionals, setProfessionals] = useState([]);
     const [loading, setLoading] = useState(false);
 
     const dateRange = {
-        from: format (startofMonth(new Date()), 'yyyy-MM-dd'),
+        from: format (startOfMonth(new Date()), 'yyyy-MM-dd'),
         to: format (endOfMonth(new Date()), 'yyyy-MM-dd'),
     };
 
-    const fetchAllmetrics = useCallback(async  (customRange = null) => {
+    const fetchAllMetrics = useCallback(async  (customRange = null) => {
         setLoading(true);
         const range = customRange || dateRange;
 
@@ -29,16 +29,16 @@ export function useDashboard() {
          
          setKpis(kpiData[0]); //la funcion retorna array con un solo objeto
          setByDependency(depData);
-         setMonthlyTrends(trendData);
+         setMonthlyTrend(trendData);
          setProfessionals(profData);
-        } catch (error) {
-            toast.error('Error cargar metricas');
-            console.error(err);
+            } catch (err) {
+                toast.error('Error cargar metricas');
+                console.error(err);
         } finally {
             setLoading(false);
         }
-    },[]);
-    const exportTocsv = async (range = null) {
+    },[]); // eslint-disable-line react-hooks/exhaustive-deps
+    const exportToCSV = async (range = null) => {
         try {
             const data = await DashboardRepository.getRawDataForExport(
                 range || dateRange
@@ -46,17 +46,17 @@ export function useDashboard() {
 
             //Transformar a formato plano para exel 
             const flatData = data.map((item) => ({
-                ID: ROW.id,
-                fecha_Cita: ROW.scheduled_date,
-                Hora: ROW.scheduled_time,
-                Dependencia: ROW.dependencies?.name,
-                Aprendiz: ROW.apprentices?.full_name,
-                    Documento: ROW.Aprendiz?.Aprendiz.document_number,
-                Profesional: ROW.professional?.full_name || 'Sin asignar',
-                Estado: ROW.status,
-                Motivo: ROW.reason,
-                Notas: ROW.notes,
-                Fecha_Creacion: ROW.created_at,
+                ID: item.id,
+                fecha_Cita: item.scheduled_date,
+                Hora: item.scheduled_time,
+                Dependencia: item.dependencies?.name,
+                Aprendiz: item.aprendiz?.full_name,
+                    Documento: item.aprendiz?.document_number,
+                Profesional: item.professional?.full_name || 'Sin asignar',
+                Estado: item.status,
+                Motivo: item.reason,
+                Notas: item.notes,
+                Fecha_Creacion: item.created_at,
              }));
 
              //crear CSV
@@ -76,7 +76,7 @@ export function useDashboard() {
                 link.click();
 
                 toast.success('Reporte descargado');
-            } catch (error) {
+            } catch {
                 toast.error('Error exportar datos');                
             }
         };
@@ -84,11 +84,11 @@ export function useDashboard() {
     return {
         kpis,
         byDependency,
-        monthlyTrends,
+        monthlyTrend,
         professionals,
         loading,
-        fetchAllmetrics,
-        exportTocsv,
+        fetchAllMetrics,
+        exportToCSV,
     };
 
     }

@@ -25,11 +25,11 @@ export function MonthlyTrendChart({ data }) {
                     dataKey="total" 
                     stroke="#39A900" 
                     name="Total" 
-                    strokewidth={2} 
+                    strokeWidth={2} 
                     />
                     <Line
                     type="monotone"
-                    datakey= "cmpleted"
+                    dataKey="completed"
                     stroke="#22c55e"
                     name="completadas"
                     />

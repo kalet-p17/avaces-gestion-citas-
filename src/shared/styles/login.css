@@ -1,0 +1,650 @@
+/* ============================================
+   LOGIN SENCILLO - SENA Bienestar
+   Colores institucionales SENA
+   ============================================ */
+
+/* --- Página completa --- */
+.sena-login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: linear-gradient(160deg, #f0fdf4 0%, #ffffff 40%, #ecfdf5 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Patrón sutil de fondo */
+.sena-login-page::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  right: -30%;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(57, 169, 0, 0.08) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.sena-login-page::after {
+  content: "";
+  position: absolute;
+  bottom: -40%;
+  left: -20%;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(57, 169, 0, 0.05) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+[data-theme="dark"] .sena-login-page {
+  background: linear-gradient(160deg, #0a1a0a 0%, #0f172a 40%, #0a1f0a 100%);
+}
+
+[data-theme="dark"] .sena-login-page::before {
+  background: radial-gradient(circle, rgba(57, 169, 0, 0.06) 0%, transparent 70%);
+}
+
+[data-theme="dark"] .sena-login-page::after {
+  background: radial-gradient(circle, rgba(57, 169, 0, 0.04) 0%, transparent 70%);
+}
+
+/* --- Contenedor --- */
+.sena-login-container {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 400px;
+}
+
+/* --- Header de marca --- */
+.sena-login-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.sena-login-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.sena-logo-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(57, 169, 0, 0.3);
+  overflow: hidden;
+}
+
+.sena-logo-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.sena-logo-text {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.sena-name {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #1a1a1a;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+[data-theme="dark"] .sena-name {
+  color: #f1f5f9;
+}
+
+.sena-subtitle {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #39a900;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.sena-tagline {
+  font-size: 0.8rem;
+  color: #6b7280;
+  margin: 0;
+}
+
+[data-theme="dark"] .sena-tagline {
+  color: #94a3b8;
+}
+
+/* --- Card del formulario --- */
+.sena-login-container > .sena-form,
+.sena-login-container > .sena-error + .sena-form,
+.sena-login-container > .sena-loading {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+}
+
+[data-theme="dark"] .sena-login-container > .sena-form,
+[data-theme="dark"] .sena-login-container > .sena-error + .sena-form,
+[data-theme="dark"] .sena-login-container > .sena-loading {
+  background: #1e293b;
+  border-color: #334155;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+}
+
+/* Envolver form + error + links en card */
+.sena-form {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+[data-theme="dark"] .sena-form {
+  background: #1e293b;
+  border-color: #334155;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+}
+
+/* --- Error --- */
+.sena-error {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  color: #dc2626;
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  animation: senaErrorIn 0.3s ease;
+}
+
+[data-theme="dark"] .sena-error {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+}
+
+@keyframes senaErrorIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Campos --- */
+.sena-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.sena-field label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+[data-theme="dark"] .sena-field label {
+  color: #cbd5e1;
+}
+
+.sena-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sena-input-icon {
+  position: absolute;
+  left: 12px;
+  color: #9ca3af;
+  pointer-events: none;
+  transition: color 0.2s;
+}
+
+.sena-input-wrapper:focus-within .sena-input-icon {
+  color: #39a900;
+}
+
+.sena-field input {
+  width: 100%;
+  padding: 0.75rem 2.75rem 0.75rem 40px;
+  font-size: 0.9rem;
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;
+  background: #f9fafb;
+  color: #1a1a1a;
+  transition: all 0.2s;
+  outline: none;
+}
+
+[data-theme="dark"] .sena-field input {
+  background: #0f172a;
+  border-color: #475569;
+  color: #f1f5f9;
+}
+
+.sena-field input::placeholder {
+  color: #9ca3af;
+}
+
+.sena-field input:focus {
+  border-color: #39a900;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(57, 169, 0, 0.08);
+}
+
+[data-theme="dark"] .sena-field input:focus {
+  background: #1a2332;
+  box-shadow: 0 0 0 4px rgba(57, 169, 0, 0.12);
+}
+
+/* Toggle contraseña */
+.sena-toggle-pw {
+  position: absolute;
+  right: 10px;
+  padding: 4px;
+  background: none;
+  border: none;
+  color: #9ca3af;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.sena-toggle-pw:hover {
+  color: #374151;
+  background: rgba(0, 0, 0, 0.04);
+}
+
+[data-theme="dark"] .sena-toggle-pw {
+  color: #64748b;
+}
+
+[data-theme="dark"] .sena-toggle-pw:hover {
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* --- Botón enviar --- */
+.sena-submit-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.85rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-family: inherit;
+  color: white;
+  background: linear-gradient(135deg, #39a900 0%, #2d8a00 100%);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.25s;
+  box-shadow: 0 4px 14px rgba(57, 169, 0, 0.3);
+}
+
+.sena-submit-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(57, 169, 0, 0.4);
+}
+
+.sena-submit-btn:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(57, 169, 0, 0.3);
+}
+
+.sena-submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* --- Links --- */
+.sena-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.sena-link {
+  font-size: 0.8rem;
+  color: #39a900;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.sena-link:hover {
+  color: #2d8a00;
+  text-decoration: underline;
+}
+
+.sena-divider-text {
+  color: #d1d5db;
+  font-size: 1rem;
+}
+
+/* --- Footer --- */
+.sena-login-footer {
+  text-align: center;
+  font-size: 0.7rem;
+  color: #9ca3af;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+}
+
+[data-theme="dark"] .sena-login-footer {
+  color: #475569;
+}
+
+/* --- Loading --- */
+.sena-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 3rem 2rem;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+[data-theme="dark"] .sena-loading {
+  background: #1e293b;
+  border-color: #334155;
+  color: #94a3b8;
+}
+
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ============================================
+   PANTALLA POST-LOGIN
+   ============================================ */
+
+.sena-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0 1.5rem;
+}
+
+.sena-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #1a1a1a;
+}
+
+[data-theme="dark"] .sena-brand {
+  color: #f1f5f9;
+}
+
+.brand-heart {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.sena-logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #6b7280;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+[data-theme="dark"] .sena-logout-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #94a3b8;
+}
+
+.sena-logout-btn:hover {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #dc2626;
+}
+
+/* --- Card de bienvenida --- */
+.sena-welcome-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+[data-theme="dark"] .sena-welcome-card {
+  background: #1e293b;
+  border-color: #334155;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+}
+
+.sena-welcome-hero {
+  text-align: center;
+  padding: 2rem 1.5rem;
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+  border-bottom: 1px solid #e5e7eb;
+}
+
+[data-theme="dark"] .sena-welcome-hero {
+  background: linear-gradient(135deg, #052e16 0%, #0a1f0a 100%);
+  border-bottom-color: #334155;
+}
+
+.sena-hero-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1rem;
+  box-shadow: 0 4px 16px rgba(57, 169, 0, 0.3);
+  overflow: hidden;
+}
+
+.sena-hero-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.sena-role-badge {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 0.2rem 0.75rem;
+  background: rgba(57, 169, 0, 0.1);
+  color: #39a900;
+  border: 1px solid rgba(57, 169, 0, 0.2);
+  border-radius: 100px;
+  margin-bottom: 0.75rem;
+}
+
+.sena-welcome-hero h1 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0 0 0.35rem;
+}
+
+[data-theme="dark"] .sena-welcome-hero h1 {
+  color: #f1f5f9;
+}
+
+.sena-welcome-hero p {
+  font-size: 0.85rem;
+  color: #6b7280;
+  margin: 0;
+}
+
+[data-theme="dark"] .sena-welcome-hero p {
+  color: #94a3b8;
+}
+
+/* --- Acciones --- */
+.sena-actions {
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sena-action-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #374151;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+}
+
+[data-theme="dark"] .sena-action-btn {
+  background: #0f172a;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+.sena-action-btn:hover {
+  background: #f0fdf4;
+  border-color: #39a900;
+  transform: translateX(4px);
+}
+
+[data-theme="dark"] .sena-action-btn:hover {
+  background: rgba(57, 169, 0, 0.05);
+  border-color: #39a900;
+}
+
+.sena-action-btn span {
+  flex: 1;
+}
+
+.sena-arrow {
+  color: #9ca3af;
+  transition: transform 0.2s;
+}
+
+.sena-action-btn:hover .sena-arrow {
+  transform: translateX(3px);
+  color: #39a900;
+}
+
+/* --- Botón entrar --- */
+.sena-enter-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: calc(100% - 2.5rem);
+  margin: 0 1.25rem 1.25rem;
+  padding: 0.8rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-family: inherit;
+  color: white;
+  background: linear-gradient(135deg, #39a900 0%, #2d8a00 100%);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.25s;
+  box-shadow: 0 4px 14px rgba(57, 169, 0, 0.3);
+}
+
+.sena-enter-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(57, 169, 0, 0.4);
+}
+
+.sena-enter-btn:active {
+  transform: translateY(0);
+}
+
+/* --- Footer texto --- */
+.sena-footer-text {
+  text-align: center;
+  font-size: 0.7rem;
+  color: #9ca3af;
+  padding: 1rem 0;
+}
+
+[data-theme="dark"] .sena-footer-text {
+  color: #475569;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 480px) {
+  .sena-login-page {
+    padding: 0.75rem;
+  }
+
+  .sena-form {
+    padding: 1.5rem;
+  }
+
+  .sena-logo-circle {
+    width: 44px;
+    height: 44px;
+  }
+
+  .sena-name {
+    font-size: 1.3rem;
+  }
+}

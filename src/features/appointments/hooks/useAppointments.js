@@ -1,7 +1,7 @@
 import { useState, useCallback } from "react";
 import { AppointmentRepository } from "../api/appointments.repository";
 import { toast } from "sonner";
-import { useAuth } from "../../../providers/AuthProvider";
+import { useAuth } from "../../../providers/useAuth";
 
 // ESTADOS DE CARGA ESPECÍFICOS (mejor UX que un genérico "loading")
 const STATUS = {
@@ -28,7 +28,7 @@ export function useAppointments() {
         // RBAC implícito: los filtros dependen del rol
         const roleFilters = isAprendiz()
           ? { userId: user.id }
-          : { dependencyId: profile.dependency_id };
+          : { dependencyId: profile?.dependency_id };
 
         const data = await AppointmentRepository.fetch({
           ...roleFilters,
@@ -112,28 +112,82 @@ export function useAppointments() {
       );
 
       toast.success(
-        `Cita ${newStatus === "confirmed" ? "confirmada" : "actualizada"}`,
+        newStatus === "confirmed"
+          ? "Cita confirmada"
+          : newStatus === "cancelled"
+            ? "Cita cancelada"
+            : "Cita actualizada",
       );
       return { success: true };
     } catch (err) {
-      toast.error("Error actualizando cita");
+      const msg = err?.message || "Error actualizando cita";
+      console.error("updateStatus error:", err);
+      toast.error(msg);
+      return { success: false, error: msg };
+    } finally {
+      setStatus(STATUS.IDLE);
+    }
+  };
+
+  // CANCEL: Cancelar cita (solo si está pending o confirmed)
+  const cancelAppointment = async (appointmentId) => {
+    return updateStatus(appointmentId, "cancelled");
+  };
+
+  // EDIT: Editar una cita existente
+  const editAppointment = async (appointmentId, updates) => {
+    setStatus(STATUS.UPDATING);
+
+    try {
+      if (updates.scheduled_date || updates.scheduled_time) {
+        updates.status = "rescheduled";
+      }
+
+      const updated = await AppointmentRepository.edit(appointmentId, updates);
+      setAppointments((prev) =>
+        prev.map((a) => (a.id === appointmentId ? updated : a)),
+      );
+
+      toast.success("Cita actualizada correctamente");
+      return { success: true, data: updated };
+    } catch (err) {
+      setError(err.message);
+      toast.error(err.message);
       return { success: false, error: err.message };
     } finally {
       setStatus(STATUS.IDLE);
     }
   };
 
-  // CANCEL: Cancelar cita (solo si está pending)
-  const cancelAppointment = async (appointmentId) => {
-    const appointment = appointments.find((a) => a.id === appointmentId);
-
-    if (appointment.status !== "pending") {
-      toast.error("Solo puedes cancelar citas pendientes");
-      return { success: false };
-    }
-
-    return updateStatus(appointmentId, "cancelled");
+  // RESCHEDULE: Reprogramar una cita a nueva fecha/hora
+  const rescheduleAppointment = async (appointmentId, newDate, newTime, reason) => {
+    return editAppointment(appointmentId, {
+      scheduled_date: newDate,
+      scheduled_time: newTime,
+      notes: reason,
+    });
   };
+
+  // FETCH HISTORY: Obtener historial de citas del aprendiz
+  const fetchHistory = useCallback(
+    async (filters = {}) => {
+      setStatus(STATUS.FETCHING);
+      setError(null);
+
+      try {
+        if (!user?.id) throw new Error("Usuario no autenticado");
+        const data = await AppointmentRepository.fetchHistory(user.id, filters);
+        return data;
+      } catch (err) {
+        setError(err.message);
+        toast.error("Error cargando historial");
+        return [];
+      } finally {
+        setStatus(STATUS.IDLE);
+      }
+    },
+    [user],
+  );
 
   return {
     appointments,
@@ -141,9 +195,13 @@ export function useAppointments() {
     error,
     isLoading: status === STATUS.FETCHING,
     isCreating: status === STATUS.CREATING,
+    isUpdating: status === STATUS.UPDATING,
     fetchAppointments,
     createAppointment,
     updateStatus,
     cancelAppointment,
+    editAppointment,
+    rescheduleAppointment,
+    fetchHistory,
   };
 }

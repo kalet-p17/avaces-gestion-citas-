@@ -1,91 +1,403 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { supabase } from "../lib/supabase";
+import { AuthContext } from "./AuthContext";
 
-// 1 Creamos el contenedor (context)
-
-const AuthContext = createContext(null);
-
-// 2. Hook personalizado para usar el contexto facilmente
-//esto evita importar useContext y AuthContext en cada archivo
-
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("UseAuth debe usarse dentro de AuthProvider");
-  }
-  return context;
+const PERMISSION_MAP = {
+  view_own_appointments: "appointments.view_own",
+  create_appointments: "appointments.create",
+  cancel_own_appointments: "appointments.cancel_own",
+  enroll_activities: "activities.enroll",
+  view_appointments: "appointments.view_dependency",
+  manage_appointments: "appointments.manage",
+  create_novelties: "novelties.create",
+  view_reports: "reports.view_all",
+  manage_activities: "activities.manage",
+  approve_requests: "appointments.manage",
+  view_all_appointments: "appointments.view_all",
 };
 
-//3 El provider que envuelve la aplicacion
-export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null); //usuario de Supabase Auth
-  const [profile, setProfile] = useState(null); //Datos adicionales de nuestra tabla de perfil o profiles
-  const [loading, setLoading] = useState(true); //Estado de cargar inicial
-  const [error, setError] = useState(null); //manejo o gestion de errores
+// Limpiar tokens huérfanos de Supabase del localStorage
+function cleanStaleAuth() {
+  const keys = Object.keys(localStorage);
+  const staleKeys = [];
 
-  //Efecto Escuchar cambios de sesion( login, logout, refresh)
+  for (const key of keys) {
+    // Buscar TODAS las keys de Supabase (sb-...-auth-token y supabase.auth.token)
+    const isSupabaseAuth =
+      (key.startsWith("sb-") && key.endsWith("-auth-token")) ||
+      key === "supabase.auth.token";
+
+    if (!isSupabaseAuth) continue;
+
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) {
+        staleKeys.push(key);
+        continue;
+      }
+
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch {
+        staleKeys.push(key);
+        continue;
+      }
+
+      // Token corrupto: sin access_token
+      if (!parsed.access_token) {
+        staleKeys.push(key);
+        continue;
+      }
+
+      // Token expirado (margen de 60s para refresh)
+      const expiresAt = parsed.expires_at;
+      if (expiresAt && expiresAt * 1000 < Date.now() - 60_000) {
+        staleKeys.push(key);
+        continue;
+      }
+
+      // Token muy viejo (más de 7 días sin refresh)
+      if (parsed.expires_at) {
+        const age = Date.now() - parsed.expires_at * 1000;
+        if (age > 7 * 24 * 60 * 60 * 1000) {
+          staleKeys.push(key);
+        }
+      }
+    } catch {
+      staleKeys.push(key);
+    }
+  }
+
+  staleKeys.forEach((k) => {
+    try {
+      localStorage.removeItem(k);
+    } catch {
+      // Ignorar
+    }
+  });
+
+  // También limpiar keys PKCE/verifier huérfanas
+  for (const key of keys) {
+    if (
+      key.startsWith("sb-") &&
+      (key.endsWith("-auth-pkce-code-verifier") ||
+        key.endsWith("-auth-code-verifier"))
+    ) {
+      try {
+        localStorage.removeItem(key);
+      } catch {
+        // Ignorar
+      }
+    }
+  }
+}
+
+// Timeout wrapper para promesas
+function withTimeout(promise, ms, label = "Operación") {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error(`${label} tardó más de ${ms}ms`)), ms),
+    ),
+  ]);
+}
+
+// Determina si un error es de RED (timeout/conexión) y no de autenticación.
+// Los errores de red NO deben cerrar la sesión del usuario.
+function isNetworkErrorLike(err) {
+  if (!err) return false;
+  const msg = err.message || String(err);
+  return /tardó más de|failed to fetch|networkerror|network request failed|load failed|timeout/i.test(
+    msg,
+  );
+}
+
+// Proveedor de autenticación y perfil de usuario.
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [profile, setProfile] = useState(null);
+  const [permissions, setPermissions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const fetchingRef = useRef(false);
+  const mountedRef = useRef(true);
+
+  const clearAuth = useCallback(() => {
+    setUser(null);
+    setProfile(null);
+    setPermissions([]);
+    setError(null);
+  }, []);
+
+  const handleAuthError = useCallback(async () => {
+    clearAuth();
+    // Limpiar localStorage de Supabase directamente
+    try {
+      const keys = Object.keys(localStorage);
+      for (const key of keys) {
+        if (
+          key.startsWith("sb-") ||
+          key === "supabase.auth.token"
+        ) {
+          localStorage.removeItem(key);
+        }
+      }
+    } catch {
+      // Ignorar
+    }
+    try {
+      await supabase.auth.signOut({ scope: "local" });
+    } catch {
+      // Ignorar errores al cerrar sesión
+    }
+  }, [clearAuth]);
+
+  const fetchProfile = useCallback(async (userId) => {
+    if (fetchingRef.current) return;
+    fetchingRef.current = true;
+
+    try {
+      const { data, error: profileError } = await withTimeout(
+        supabase
+          .from("profiles")
+          .select(`*, roles (name, permissions), dependencies(name)`)
+          .eq("id", userId)
+          .single(),
+        10_000,
+        "fetchProfile",
+      );
+
+      if (!mountedRef.current) return;
+
+      if (profileError || !data) {
+        // Error de RED (timeout/conexión): NO cerrar sesión, dejar reintentar.
+        if (isNetworkErrorLike(profileError) || !profileError) {
+          console.warn(
+            "Perfil: error de red al cargar perfil para",
+            userId,
+            "- se reintentará sin cerrar sesión",
+          );
+          if (mountedRef.current) {
+            setError(
+              "No se pudo cargar tu perfil (problema de conexión). " +
+                "Verifica tu internet o que el proyecto de Supabase esté activo.",
+            );
+          }
+          return;
+        }
+        // Error de autenticación/perfil inexistente: sí cerrar sesión.
+        console.error("Perfil no encontrado para:", userId);
+        await handleAuthError();
+        return;
+      }
+
+      if (!data.is_active) {
+        console.error("Usuario desactivado:", userId);
+        await handleAuthError();
+        return;
+      }
+
+      setError(null);
+      setProfile(data);
+
+      const allPerms = new Set();
+
+      const { data: rolePerms } = await withTimeout(
+        supabase
+          .from("role_permissions")
+          .select("permission_id, permissions!role_permissions_permission_id_fkey(code)")
+          .eq("role_id", data.role_id),
+        10_000,
+        "fetchPermissions",
+      );
+
+      if (!mountedRef.current) return;
+
+      if (rolePerms && rolePerms.length > 0) {
+        rolePerms.forEach((rp) => {
+          if (rp.permissions?.code) {
+            allPerms.add(rp.permissions.code);
+          } else if (rp.permission_id) {
+            allPerms.add(String(rp.permission_id));
+          }
+        });
+      }
+
+      if (allPerms.size === 0 && data.roles?.permissions) {
+        const jsonbPerms = Array.isArray(data.roles.permissions)
+          ? data.roles.permissions
+          : [];
+        jsonbPerms.forEach((perm) => {
+          allPerms.add(perm);
+          const mapped = PERMISSION_MAP[perm];
+          if (mapped) allPerms.add(mapped);
+        });
+      }
+
+      setPermissions([...allPerms]);
+    } catch (err) {
+      console.error("Error cargando perfil:", err);
+      if (!mountedRef.current) return;
+
+      // Error de RED/timeout: NO cerrar sesión, permitir reintento.
+      if (isNetworkErrorLike(err)) {
+        console.warn(
+          "fetchProfile: timeout/error de red, NO se cierra sesión:",
+          err.message,
+        );
+        setError(
+          "No se pudo cargar tu perfil (problema de conexión). " +
+            "Verifica tu internet o que el proyecto de Supabase esté activo, " +
+            "e inténtalo de nuevo.",
+        );
+        return;
+      }
+
+      // Cualquier otro error inesperado: cerrar sesión.
+      await handleAuthError();
+    } finally {
+      fetchingRef.current = false;
+    }
+  }, [handleAuthError]);
+
   useEffect(() => {
-    //verificar sesion existente al cargar la app
+    mountedRef.current = true;
+
     const checkSession = async () => {
       try {
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-        if (session?.user) {
-          setUser(session.user);
-          await fetchProfile(session.user.id);
+        // Limpiar tokens expirados antes de verificar
+        cleanStaleAuth();
+
+        // Intentar obtener sesión guardada (con timeout)
+        let session;
+        try {
+          const result = await withTimeout(
+            supabase.auth.getSession(),
+            10_000,
+            "getSession",
+          );
+          session = result.data?.session;
+
+          if (result.error) {
+            console.error("Error obteniendo sesión:", result.error);
+            await handleAuthError();
+            return;
+          }
+        } catch {
+          console.warn("Timeout obteniendo sesión, limpiando...");
+          await handleAuthError();
+          return;
         }
+
+        if (!session?.user) {
+          setLoading(false);
+          return;
+        }
+
+        // Validar que el token realmente funciona con Supabase (con timeout)
+        let validUser;
+        try {
+          const userResult = await withTimeout(
+            supabase.auth.getUser(),
+            10_000,
+            "getUser",
+          );
+          validUser = userResult.data?.user;
+
+          if (userResult.error || !validUser) {
+            console.warn("Sesión inválida, limpiando...");
+            await handleAuthError();
+            return;
+          }
+        } catch {
+          console.warn("Timeout validando usuario, limpiando...");
+          await handleAuthError();
+          return;
+        }
+
+        // Sesión válida
+        setUser(validUser);
+        await fetchProfile(validUser.id);
       } catch (err) {
-        setError(err.message);
+        console.error("Error en checkSession:", err);
+        await handleAuthError();
       } finally {
-        setLoading(false);
+        if (mountedRef.current) {
+          setLoading(false);
+        }
       }
     };
-    checkSession();
 
-    //suscribirse a cambios de autenticacion (login/logout en tiempo real )
+    // Timeout global: si después de 15s sigue cargando, forzar fin
+    const globalTimeout = setTimeout(() => {
+      if (mountedRef.current) {
+        console.warn("Auth: timeout global alcanzado, forzando fin de carga");
+        setLoading(false);
+      }
+    }, 15_000);
+
+    checkSession().finally(() => clearTimeout(globalTimeout));
+
     const { data: listener } = supabase.auth.onAuthStateChange(
       async (event, session) => {
-        if (event === "SIGNED_IN" && session?.user) {
-          setUser(session.user);
-          await fetchProfile(session.user.id);
-        } else if (event === "SIGNED_OUT") {
-          setUser(null);
-          setProfile(null);
+        switch (event) {
+          case "SIGNED_IN":
+            if (session?.user) {
+              setUser(session.user);
+              try {
+                await fetchProfile(session.user.id);
+              } catch {
+                console.warn("Error cargando perfil en SIGNED_IN");
+              }
+            }
+            break;
+
+          case "SIGNED_OUT":
+            clearAuth();
+            // Asegurar limpieza de localStorage al cerrar sesión
+            try {
+              const keys = Object.keys(localStorage);
+              for (const key of keys) {
+                if (key.startsWith("sb-") || key === "supabase.auth.token") {
+                  localStorage.removeItem(key);
+                }
+              }
+            } catch {
+              // Ignorar
+            }
+            break;
+
+          case "TOKEN_REFRESHED":
+            if (session?.user) {
+              setUser(session.user);
+            }
+            break;
+
+          case "USER_UPDATED":
+            if (session?.user) {
+              setUser(session.user);
+              try {
+                await fetchProfile(session.user.id);
+              } catch {
+                console.warn("Error cargando perfil en USER_UPDATED");
+              }
+            }
+            break;
+
+          default:
+            break;
         }
       },
     );
 
-    // limpieza de suscripcion al desmontar ( es buena practica)
     return () => {
+      mountedRef.current = false;
       listener.subscription.unsubscribe();
     };
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  //funcion auxiliar: obterner el perfil + el rol desde nuestra base de datos
-  const fetchProfile = async (userId) => {
-    try {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select(
-          `
-            *,
-            roles (name, permissions),
-            dependencies(name)            
-            `,
-        )
-        .eq("id", userId)
-        .single();
-
-      if (error) throw error;
-      setProfile(data);
-    } catch (err) {
-      console.error("Error cargando perfil", err);
-      setError("No se pudo cargar el perfil de usuario");
-    }
-  };
-
-  //Método de autenticacion (clean code: funciones puras y descriptivas)
   const signIn = async (email, password) => {
     try {
       setError(null);
@@ -93,9 +405,13 @@ export function AuthProvider({ children }) {
         email,
         password,
       });
-      if (error) throw error;
+      if (error) {
+        console.error("Supabase Auth Error:", error.message, error.status, error);
+        throw error;
+      }
       return { success: true, data };
     } catch (err) {
+      console.error("SignIn catch:", err.message);
       setError(err.message);
       return { success: false, error: err.message };
     }
@@ -111,8 +427,8 @@ export function AuthProvider({ children }) {
           data: {
             full_name: userData.full_name,
             document_number: userData.document_number,
-            //El traiger que creamos de SLQ creara automaticamente el perfil
           },
+          emailRedirectTo: window.location.origin,
         },
       });
 
@@ -123,16 +439,27 @@ export function AuthProvider({ children }) {
       return { success: false, error: err.message };
     }
   };
+
   const signOut = async () => {
     try {
-      await supabase.auth.signOut();
-      //El estado se limpia automaticamente por onAuthStateChange
-    } catch (err) {
-      setError(err.message);
+      clearAuth();
+      // Limpiar localStorage de Supabase directamente
+      try {
+        const keys = Object.keys(localStorage);
+        for (const key of keys) {
+          if (key.startsWith("sb-") || key === "supabase.auth.token") {
+            localStorage.removeItem(key);
+          }
+        }
+      } catch {
+        // Ignorar
+      }
+      await supabase.auth.signOut({ scope: "global" });
+    } catch {
+      clearAuth();
     }
   };
 
-  //SISTEMA RBAC: helper functions para verificar permisos
   const hasRole = (requiredRoles) => {
     if (!profile?.roles?.name) return false;
     if (Array.isArray(requiredRoles)) {
@@ -141,27 +468,63 @@ export function AuthProvider({ children }) {
     return profile.roles.name === requiredRoles;
   };
 
+  const hasPermission = (permission) => {
+    if (!profile) return false;
+    if (profile.roles?.name === "SUPERADMIN") return true;
+    if (permissions.includes(permission)) return true;
+    if (permissions.includes("*")) return true;
+    return false;
+  };
+
+  const hasAnyPermission = (perms) => {
+    if (!Array.isArray(perms)) return hasPermission(perms);
+    return perms.some((p) => hasPermission(p));
+  };
+
+  const hasAllPermissions = (perms) => {
+    if (!Array.isArray(perms)) return hasPermission(perms);
+    return perms.every((p) => hasPermission(p));
+  };
+
   const isAdmin = () => hasRole("SUPERADMIN");
   const isCoordination = () => hasRole(["COORDINACION", "SUPERADMIN"]);
   const isProfessional = () =>
     hasRole(["PSICOLOGIA", "ENFERMERIA", "TRABAJO_SOCIAL"]);
   const isAprendiz = () => hasRole("APRENDIZ");
 
-  //valor proporcionado a toda la app
+  const getDashboardRoute = () => {
+    if (!profile) return "/login";
+    const role = profile.roles?.name;
+    switch (role) {
+      case "SUPERADMIN": return "/admin";
+      case "COORDINACION": return "/coordination";
+      case "PSICOLOGIA":
+      case "ENFERMERIA":
+      case "TRABAJO_SOCIAL": return "/professional";
+      case "APRENDIZ": return "/dashboard";
+      default: return "/dashboard";
+    }
+  };
+
   const value = {
     user,
     profile,
+    permissions,
     loading,
     error,
     signIn,
     signUp,
     signOut,
-    //helpers RBAC
-    hasRole: hasRole,
+    fetchProfile,
+    hasRole,
+    hasPermission,
+    hasAnyPermission,
+    hasAllPermissions,
     isAdmin,
     isCoordination,
     isProfessional,
     isAprendiz,
+    getDashboardRoute,
   };
 
   return (

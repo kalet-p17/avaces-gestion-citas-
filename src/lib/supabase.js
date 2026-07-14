@@ -1,10 +1,60 @@
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+// En desarrollo usamos el proxy de Vite (/sb) para evitar errores de CORS
+// en redes con proxys/firewalls restrictivos. En producción usamos la URL real.
+const rawUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseUrl =
+  import.meta.env.DEV && typeof window !== "undefined"
+    ? `${window.location.origin}/sb`
+    : rawUrl;
 
 if (!supabaseUrl || !supabaseKey) {
   throw new Error("Faltan variables de entorno Supabase");
 }
 
-export const supabase = createClient(supabaseUrl, supabaseKey);
+// storageKey fijo según el ref del proyecto para conservar la sesión
+// aunque cambiemos la URL base (proxy en dev).
+const PROJECT_REF = "ammhntxpbtgloswvswkf";
+
+export const supabase = createClient(supabaseUrl, supabaseKey, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+    // Usar flow PKCE para evitar conflictos de bloqueo
+    flowType: "pkce",
+    storageKey: `sb-${PROJECT_REF}-auth-token`,
+  },
+  global: {
+    headers: {
+      "x-app-name": "gestion-citas",
+    },
+  },
+});
+
+/**
+ * Limpia cualquier sesión huérfana del storage.
+ * Llamar cuando se detecte un problema de sesión.
+ */
+export const cleanOrphanedSession = async () => {
+  try {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+
+    if (session) {
+      const { error } = await supabase.auth.getUser();
+      if (error) {
+        console.warn("Sesión huérfana detectada, limpiando...");
+        await supabase.auth.signOut({ scope: "local" });
+        return true;
+      }
+    }
+    return false;
+  } catch {
+    await supabase.auth.signOut({ scope: "local" });
+    return true;
+  }
+};

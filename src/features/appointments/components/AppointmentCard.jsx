@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { format, parseISO } from "date-fns";
 import { es } from "date-fns/locale";
 import {
@@ -7,6 +8,8 @@ import {
   CheckCircle,
   XCircle,
   AlertCircle,
+  Edit3,
+  Repeat,
 } from "lucide-react";
 
 const STATUS_CONFIG = {
@@ -15,9 +18,16 @@ const STATUS_CONFIG = {
   completed: { label: "Completada", color: "#22c55e", icon: CheckCircle },
   cancelled: { label: "Cancelada", color: "#ef4444", icon: XCircle },
   no_show: { label: "No asistió", color: "#6b7280", icon: XCircle },
+  rescheduled: { label: "Reprogramada", color: "#8b5cf6", icon: Repeat },
 };
 
-export function AppointmentCard({ appointment, onCancel, isAprendiz }) {
+function AppointmentCardInner({
+  appointment,
+  onCancel,
+  onEdit,
+  isAprendiz,
+  showEditButton = false,
+}) {
   const {
     dependencies,
     scheduled_date,
@@ -26,18 +36,26 @@ export function AppointmentCard({ appointment, onCancel, isAprendiz }) {
     reason,
     profiles,
   } = appointment;
-  const config = STATUS_CONFIG[status];
+  const config = STATUS_CONFIG[status] || {
+    label: status,
+    color: "#6b7280",
+    icon: AlertCircle,
+  };
   const Icon = config.icon;
+
+  const canEdit = isAprendiz && showEditButton;
+  const canCancel =
+    isAprendiz && ["pending", "confirmed"].includes(status);
 
   return (
     <div
       className="appointment-card"
-      style={{ borderLeft: `4px solid ${dependencies?.color || "#ccc"}` }}
+      style={{ borderLeft: "4px solid var(--sena-green, #39a900)" }}
     >
       <div className="card-header">
         <div
           className="dependency-badge"
-          style={{ background: dependencies?.color }}
+          style={{ background: "var(--sena-green, #39a900)" }}
         >
           {dependencies?.name}
         </div>
@@ -54,7 +72,7 @@ export function AppointmentCard({ appointment, onCancel, isAprendiz }) {
         </div>
         <div className="datetime-item">
           <Clock size={16} />
-          <span>{scheduled_time}</span>
+          <span>{scheduled_time?.slice(0, 5)}</span>
         </div>
       </div>
 
@@ -68,13 +86,31 @@ export function AppointmentCard({ appointment, onCancel, isAprendiz }) {
         )}
       </div>
 
-      {isAprendiz && status === "pending" && (
+      {(canEdit || canCancel) && (
         <div className="card-actions">
-          <button onClick={onCancel} className="btn-danger">
-            Cancelar Cita
-          </button>
+          {canEdit && (
+            <button onClick={onEdit} className="btn-secondary btn-sm">
+              <Edit3 size={14} />
+              Editar
+            </button>
+          )}
+          {canCancel && (
+            <button
+              onClick={() => {
+                if (window.confirm("¿Estás seguro de cancelar esta cita?")) {
+                  onCancel();
+                }
+              }}
+              className="btn-danger btn-sm"
+            >
+              <XCircle size={14} />
+              Cancelar
+            </button>
+          )}
         </div>
       )}
     </div>
   );
 }
+
+export const AppointmentCard = memo(AppointmentCardInner);

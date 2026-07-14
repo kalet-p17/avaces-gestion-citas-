@@ -1,0 +1,591 @@
+/* ============================================
+   CALENDAR VIEW
+   ============================================ */
+
+.calendar-page {
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.calendar-page .dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.calendar-page .dashboard-header h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.calendar-page .dashboard-header p {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-top: 0.25rem;
+}
+
+.header-actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.calendar-nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.view-toggle {
+  display: flex;
+  gap: 0.25rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 0.15rem;
+  background: var(--card-bg);
+}
+
+.view-toggle .btn-secondary {
+  border: none;
+  border-radius: var(--radius-sm);
+}
+
+.view-toggle .btn-secondary.active {
+  background: var(--sena-green);
+  color: white;
+}
+
+.loading-text {
+  text-align: center;
+  padding: 2rem;
+  color: var(--text-secondary);
+}
+
+/* --- Vista Mensual --- */
+.calendar-month {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.weekday-header {
+  padding: 0.75rem;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.calendar-day {
+  min-height: 100px;
+  padding: 0.5rem;
+  border-right: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.calendar-day:nth-child(7n) {
+  border-right: none;
+}
+
+.calendar-day:hover {
+  background: var(--bg-secondary);
+}
+
+.calendar-day.other-month {
+  opacity: 0.35;
+}
+
+.calendar-day.today {
+  background: rgba(57, 169, 0, 0.06);
+}
+
+.calendar-day.today .day-number {
+  background: var(--sena-green);
+  color: white;
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.calendar-day.selected {
+  background: rgba(57, 169, 0, 0.1);
+  outline: 2px solid var(--sena-green);
+  outline-offset: -2px;
+}
+
+.day-number {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 0.25rem;
+}
+
+.day-appointments {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+
+.day-apt-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.day-apt-more {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* --- Vista Semanal --- */
+.calendar-week {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.week-grid {
+  display: flex;
+  flex-direction: column;
+}
+
+.week-header {
+  display: grid;
+  grid-template-columns: 60px repeat(7, 1fr);
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.week-time-col {
+  padding: 0.5rem;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.week-day-header {
+  padding: 0.5rem;
+  text-align: center;
+  border-left: 1px solid var(--border-color);
+}
+
+.week-day-header.today {
+  background: rgba(57, 169, 0, 0.08);
+}
+
+.week-day-header .day-name {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+}
+
+.week-day-header .day-num {
+  display: block;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.week-row {
+  display: grid;
+  grid-template-columns: 60px repeat(7, 1fr);
+  min-height: 48px;
+}
+
+.week-row .week-time-col {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 0.35rem;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.week-cell {
+  border-left: 1px solid var(--border-color);
+  border-top: 1px solid var(--border-color);
+  padding: 0.2rem;
+  min-height: 48px;
+}
+
+.week-apt {
+  padding: 0.25rem 0.4rem;
+  border-radius: var(--radius-sm);
+  border-left: 3px solid;
+  font-size: 0.7rem;
+}
+
+.week-apt-time {
+  display: block;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.week-apt-name {
+  display: block;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- Vista Diaria --- */
+.calendar-day-view {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+}
+
+.day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.day-header h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-transform: capitalize;
+}
+
+.day-count {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  background: var(--bg-secondary);
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+}
+
+.day-timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+.day-hour-row {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  min-height: 60px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.day-hour-row:last-child {
+  border-bottom: none;
+}
+
+.day-hour-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding: 0.5rem;
+  text-align: center;
+}
+
+.day-hour-content {
+  padding: 0.25rem;
+}
+
+.day-apt-card {
+  background: var(--bg-secondary);
+  border-left: 4px solid;
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.day-apt-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.35rem;
+}
+
+.day-apt-time {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.day-apt-status {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.day-apt-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-bottom: 0.35rem;
+}
+
+.day-apt-info span {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+}
+
+.day-apt-dep {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+/* --- Panel lateral de detalles --- */
+.day-detail-panel {
+  margin-top: 1.5rem;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+}
+
+.day-detail-panel h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 1rem;
+  text-transform: capitalize;
+}
+
+.day-detail-panel .empty-text {
+  text-align: center;
+  padding: 1.5rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.day-detail-apt {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem;
+  border-left: 4px solid;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+  margin-bottom: 0.5rem;
+}
+
+.day-detail-apt .detail-time {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  min-width: 45px;
+}
+
+.day-detail-apt .detail-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.day-detail-apt .detail-name {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.day-detail-apt .detail-reason {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.day-detail-apt .detail-status {
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* --- Responsive --- */
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .calendar-page {
+    padding: var(--space-md);
+  }
+
+  .calendar-day {
+    min-height: 80px;
+    padding: var(--space-xs);
+  }
+
+  .calendar-weekdays {
+    overflow-x: auto;
+  }
+
+  .weekday-header {
+    font-size: var(--text-xs);
+    padding: var(--space-sm);
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .calendar-page {
+    padding: var(--space-md);
+  }
+
+  .calendar-page .dashboard-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .header-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .header-actions > * {
+    width: 100%;
+  }
+
+  .calendar-nav,
+  .view-toggle {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .view-toggle {
+    overflow-x: auto;
+  }
+
+  .calendar-day {
+    min-height: 56px;
+    padding: var(--space-xs);
+  }
+
+  .day-number {
+    font-size: var(--text-xs);
+  }
+
+  .day-apt-dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .day-appointments {
+    gap: 2px;
+  }
+
+  .week-header,
+  .week-row {
+    grid-template-columns: 44px repeat(7, 1fr);
+  }
+
+  .week-day-header .day-name {
+    font-size: 0.6rem;
+  }
+
+  .week-day-header .day-num {
+    font-size: var(--text-sm);
+  }
+
+  .week-apt {
+    font-size: 0.55rem;
+    padding: 0.15rem 0.25rem;
+  }
+
+  .week-apt-name {
+    display: none;
+  }
+
+  .day-hour-row {
+    grid-template-columns: 44px 1fr;
+    min-height: 48px;
+  }
+
+  .day-hour-label {
+    font-size: var(--text-xs);
+    padding: var(--space-xs);
+  }
+
+  .day-apt-card {
+    padding: var(--space-sm);
+  }
+
+  .day-apt-time {
+    font-size: var(--text-xs);
+  }
+
+  .day-apt-info span {
+    font-size: var(--text-sm);
+  }
+
+  .day-detail-apt {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-sm);
+  }
+}
+
+/* Small phones */
+@media (max-width: 480px) {
+  .calendar-page {
+    padding: var(--space-sm);
+  }
+
+  .calendar-day {
+    min-height: 48px;
+    padding: 2px;
+  }
+
+  .day-number {
+    font-size: 0.65rem;
+  }
+
+  .calendar-weekdays {
+    display: none;
+  }
+
+  .calendar-grid {
+    grid-template-columns: repeat(7, 1fr);
+  }
+
+  .calendar-day {
+    border-right: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .calendar-day:nth-child(7n) {
+    border-right: none;
+  }
+}

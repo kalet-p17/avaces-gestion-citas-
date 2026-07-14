@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
-import { AdminRepository } from "../api/admin.repository";
-import { useAuth } from "../../../providers/AuthProvider";
+import { AdminRepository } from "../../features/admin/api/admin.repository";
+import { useAuth } from "../../providers/useAuth";
 import { toast } from "sonner";
 
 export function useAdmin() {
@@ -44,7 +44,7 @@ export function useAdmin() {
 
     const createUser = async (userData) => {
         try {
-            await AdminRepository.createUser(userData, user.id);
+            await AdminRepository.createUser(userData);
             toast.success("Usuario creado exitosamente");
             await fetchUsers();
         } catch (err) {
@@ -56,7 +56,7 @@ export function useAdmin() {
     const fetchAuditLogs = useCallback(async (filters = {}) => {
         setLoading(true);
         try {
-            const result = await AdminRepository.getAuditlogs(filters);
+            const result = await AdminRepository.getAuditLogs(filters);
             setAuditLogs(result.logs);
         } catch (error) {
             toast.error(error.message || 'Error cargando auditoría');

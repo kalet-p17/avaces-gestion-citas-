@@ -1,12 +1,12 @@
 import{
-    Barchart,
+    BarChart,
     Bar,
     XAxis,
     YAxis,
-    CarteslanGrid,
+    CartesianGrid,
     Tooltip,
-    ReposiveContainer,
-    Call,
+    ResponsiveContainer,
+    Cell,
 } from "recharts";
 
 export function DependencyChar({ data }) {
@@ -14,7 +14,7 @@ export function DependencyChar({ data }) {
         <div className="chart-container">
             <h3>Citas por Dependencia</h3>
             <ResponsiveContainer width="100%" height={300}>
-                <Barchart data={data}>
+                <BarChart data={data}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="name" />
                 <YAxis />
@@ -24,7 +24,7 @@ export function DependencyChar({ data }) {
                         <Cell key={`cell-${index}`} fill={entry.color} /> 
                     ))}
                 </Bar>
-            </Barchart>
+            </BarChart>
         </ResponsiveContainer>
     </div>
     );

@@ -1,0 +1,33 @@
+name: Supabase Keep-Alive (respaldo)
+
+on:
+  schedule:
+    # Cada 2 días a las 12:00 UTC. Respaldo del Worker de Cloudflare.
+    - cron: "0 12 */2 * *"
+  workflow_dispatch: {}
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping a Supabase (REST select id limit 1 en tabla pública)
+        run: |
+          set -euo pipefail
+          URL="https://ammhntxpbtgloswvswkf.supabase.co/rest/v1/roles?select=id&limit=1"
+          ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFtbWhudHhwYnRnbG9zd3Zzd2tmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcyNjQ3MDcsImV4cCI6MjA5Mjg0MDcwN30.QnX4ciOvviKKLrTZsEoH_VJP8wI5p1khv9i6SYSaVM0"
+
+          echo "GET $URL"
+          HTTP_CODE=$(curl -s -o /tmp/body.txt -w "%{http_code}" \
+            -H "apikey: $ANON_KEY" \
+            -H "Authorization: Bearer $ANON_KEY" \
+            "$URL")
+
+          echo "Respuesta (HTTP $HTTP_CODE):"
+          cat /tmp/body.txt
+
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "::error::Supabase no respondió 200 (status=$HTTP_CODE). Keep-alive fallido."
+            exit 1
+          fi
+
+          echo "OK: Supabase respondió 200, keep-alive exitoso."

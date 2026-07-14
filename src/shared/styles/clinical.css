@@ -1,0 +1,359 @@
+/* ============================================
+   CLINICAL HISTORY
+   ============================================ */
+
+.clinical-page {
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.clinical-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+/* --- Sidebar de aprendices --- */
+.clinical-sidebar {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+  height: fit-content;
+  position: sticky;
+  top: 1rem;
+}
+
+.clinical-sidebar .search-box {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-sm);
+  background: var(--input-bg);
+  margin-bottom: 1rem;
+}
+
+.clinical-sidebar .search-box input {
+  border: none;
+  outline: none;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  width: 100%;
+  background: transparent;
+}
+
+.clinical-sidebar .search-box svg {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.apprentice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.apprentice-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.apprentice-item:hover {
+  background: var(--bg-secondary);
+}
+
+.apprentice-item.selected {
+  background: rgba(57, 169, 0, 0.1);
+  border-left: 3px solid var(--sena-green);
+}
+
+.apprentice-avatar-sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--sena-green);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+
+.apprentice-item-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.apprentice-item-info .item-name {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.apprentice-item-info .item-doc {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+/* --- Contenido principal --- */
+.clinical-content {
+  min-height: 400px;
+}
+
+.clinical-content .loading-text {
+  text-align: center;
+  padding: 3rem;
+  color: var(--text-secondary);
+}
+
+.clinical-content .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.clinical-content .empty-state svg {
+  margin-bottom: 1rem;
+  opacity: 0.4;
+}
+
+.clinical-content .empty-state p {
+  font-size: 0.95rem;
+}
+
+/* --- Timeline de registros --- */
+.records-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.record-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  transition: box-shadow 0.2s;
+}
+
+.record-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.record-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.record-type-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.record-risk {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.record-date {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-left: auto;
+}
+
+.record-apprentice {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.75rem;
+}
+
+.record-section {
+  margin-bottom: 0.5rem;
+}
+
+.record-section strong {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  display: block;
+  margin-bottom: 0.2rem;
+}
+
+.record-section p {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.record-footer {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-color);
+  flex-wrap: wrap;
+}
+
+.record-professional,
+.record-next,
+.record-confidential {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.record-confidential {
+  color: var(--color-warning);
+  font-weight: 600;
+}
+
+/* --- Modal Form (clinical) --- */
+.clinical-page .modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--sena-green);
+}
+
+/* --- Responsive --- */
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .clinical-page {
+    padding: var(--space-md);
+  }
+
+  .clinical-layout {
+    grid-template-columns: 260px 1fr;
+    gap: var(--space-md);
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .clinical-page {
+    padding: var(--space-md);
+  }
+
+  .clinical-layout {
+    grid-template-columns: 1fr;
+    gap: var(--space-sm);
+  }
+
+  .clinical-sidebar {
+    position: static;
+    max-height: none;
+    padding: var(--space-md);
+  }
+
+  .apprentice-list {
+    max-height: 200px;
+  }
+
+  .apprentice-item {
+    padding: var(--space-sm);
+    min-height: 44px;
+  }
+
+  .apprentice-avatar-sm {
+    width: 36px;
+    height: 36px;
+  }
+
+  .record-card {
+    padding: var(--space-md);
+  }
+
+  .record-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-sm);
+  }
+
+  .record-date {
+    margin-left: 0;
+  }
+
+  .record-section p {
+    font-size: var(--text-sm);
+  }
+
+  .record-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-sm);
+  }
+
+  .record-professional,
+  .record-next,
+  .record-confidential {
+    font-size: var(--text-xs);
+  }
+}
+
+/* Small phones */
+@media (max-width: 480px) {
+  .clinical-page {
+    padding: var(--space-sm);
+  }
+
+  .clinical-sidebar {
+    padding: var(--space-sm);
+  }
+
+  .clinical-sidebar .search-box {
+    padding: var(--space-xs) var(--space-sm);
+  }
+}

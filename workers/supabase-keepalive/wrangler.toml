@@ -1,0 +1,14 @@
+name = "supabase-keepalive"
+main = "index.js"
+compatibility_date = "2024-09-23"
+
+# Worker solo-cron: no necesita URL pública (workers_dev = false).
+# No se publica en *.workers.dev, por eso no consume subdominio.
+workers_dev = false
+
+# Sin ruta pública: es un cron, no un endpoint HTTP.
+routes = []
+
+[triggers]
+# Un ping diario a las 12:00 UTC para evitar la pausa por inactividad del plan gratuito.
+crons = ["0 12 * * *"]
