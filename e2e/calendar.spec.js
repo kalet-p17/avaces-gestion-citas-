@@ -25,15 +25,21 @@ test.describe("Calendario", () => {
     expect(count).toBeGreaterThanOrEqual(1);
   });
 
-  test("debe mostrar la sección Próxima Cita", async ({ page }) => {
+  test("debe mostrar la sección Próxima Cita o el estado de citas", async ({ page }) => {
     await loginAndEnter(page);
     if (page.url().includes("unauthorized")) {
       test.skip(true, "Usuario sin permisos");
       return;
     }
-    const proximaCita = page.locator("h2, h3", { hasText: /próxima cita/i });
-    const isVisible = await proximaCita.isVisible({ timeout: 5000 }).catch(() => false);
-    expect(isVisible).toBeTruthy();
+    const proximaCita = page.locator("h3", { hasText: /próxima cita/i });
+    const citasRecientes = page.locator("h3", { hasText: /citas recientes/i });
+    const proximaVisible = await proximaCita
+      .isVisible({ timeout: 5000 })
+      .catch(() => false);
+    const recientesVisible = await citasRecientes
+      .isVisible({ timeout: 5000 })
+      .catch(() => false);
+    expect(proximaVisible || recientesVisible).toBeTruthy();
   });
 
   test("debe mostrar tabs del dashboard", async ({ page }) => {

@@ -10,7 +10,8 @@ export function useLocalStorage(key, initialValue) {
     try {
       const item = window.localStorage.getItem(key);
       return item ? JSON.parse(item) : initialValue;
-    } catch {
+    } catch (err) {
+      console.warn(`useLocalStorage (${key}): No se pudo leer del localStorage, usando valor inicial:`, err.message);
       return initialValue;
     }
   });

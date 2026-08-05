@@ -72,8 +72,8 @@ function cleanStaleAuth() {
   staleKeys.forEach((k) => {
     try {
       localStorage.removeItem(k);
-    } catch {
-      // Ignorar
+    } catch (err) {
+      console.warn("AuthProvider: No se pudo remover key de localStorage:", k, err.message);
     }
   });
 
@@ -86,8 +86,8 @@ function cleanStaleAuth() {
     ) {
       try {
         localStorage.removeItem(key);
-      } catch {
-        // Ignorar
+      } catch (err) {
+        console.warn("AuthProvider: No se pudo remover PKCE verifier:", key, err.message);
       }
     }
   }
@@ -144,13 +144,13 @@ export function AuthProvider({ children }) {
           localStorage.removeItem(key);
         }
       }
-    } catch {
-      // Ignorar
+    } catch (err) {
+      console.warn("AuthProvider: Error limpiando localStorage:", err.message);
     }
     try {
       await supabase.auth.signOut({ scope: "local" });
-    } catch {
-      // Ignorar errores al cerrar sesión
+    } catch (err) {
+      console.warn("AuthProvider: Error cerrando sesión:", err.message);
     }
   }, [clearAuth]);
 
@@ -165,7 +165,7 @@ export function AuthProvider({ children }) {
           .select(`*, roles (name, permissions), dependencies(name)`)
           .eq("id", userId)
           .single(),
-        10_000,
+        20_000,
         "fetchProfile",
       );
 
@@ -204,28 +204,10 @@ export function AuthProvider({ children }) {
 
       const allPerms = new Set();
 
-      const { data: rolePerms } = await withTimeout(
-        supabase
-          .from("role_permissions")
-          .select("permission_id, permissions!role_permissions_permission_id_fkey(code)")
-          .eq("role_id", data.role_id),
-        10_000,
-        "fetchPermissions",
-      );
-
-      if (!mountedRef.current) return;
-
-      if (rolePerms && rolePerms.length > 0) {
-        rolePerms.forEach((rp) => {
-          if (rp.permissions?.code) {
-            allPerms.add(rp.permissions.code);
-          } else if (rp.permission_id) {
-            allPerms.add(String(rp.permission_id));
-          }
-        });
-      }
-
-      if (allPerms.size === 0 && data.roles?.permissions) {
+      // Cargar permisos base del rol (JSONB) de inmediato, junto con el perfil,
+      // para que la ruta del dashboard sea accesible aunque role_permissions
+      // todavía esté cargando (evita redirección a /unauthorized por carrera).
+      if (data.roles?.permissions) {
         const jsonbPerms = Array.isArray(data.roles.permissions)
           ? data.roles.permissions
           : [];
@@ -235,8 +217,38 @@ export function AuthProvider({ children }) {
           if (mapped) allPerms.add(mapped);
         });
       }
-
       setPermissions([...allPerms]);
+
+      // Permisos granulares desde role_permissions (se suman a los base).
+      // Si esta consulta falla por red/timeout, se conservan los permisos base.
+      try {
+        const { data: rolePerms } = await withTimeout(
+          supabase
+            .from("role_permissions")
+            .select("permission_id, permissions!role_permissions_permission_id_fkey(code)")
+            .eq("role_id", data.role_id),
+          20_000,
+          "fetchPermissions",
+        );
+
+        if (!mountedRef.current) return;
+
+        if (rolePerms && rolePerms.length > 0) {
+          rolePerms.forEach((rp) => {
+            if (rp.permissions?.code) {
+              allPerms.add(rp.permissions.code);
+            } else if (rp.permission_id) {
+              allPerms.add(String(rp.permission_id));
+            }
+          });
+          setPermissions([...allPerms]);
+        }
+      } catch (permErr) {
+        console.warn(
+          "fetchProfile: falló role_permissions, se conservan los permisos base del rol",
+          permErr?.message,
+        );
+      }
     } catch (err) {
       console.error("Error cargando perfil:", err);
       if (!mountedRef.current) return;
@@ -354,7 +366,7 @@ export function AuthProvider({ children }) {
             }
             break;
 
-          case "SIGNED_OUT":
+           case "SIGNED_OUT":
             clearAuth();
             // Asegurar limpieza de localStorage al cerrar sesión
             try {
@@ -364,8 +376,8 @@ export function AuthProvider({ children }) {
                   localStorage.removeItem(key);
                 }
               }
-            } catch {
-              // Ignorar
+            } catch (err) {
+              console.warn("AuthProvider: Error limpiando localStorage en SIGNED_OUT:", err.message);
             }
             break;
 
@@ -451,11 +463,12 @@ export function AuthProvider({ children }) {
             localStorage.removeItem(key);
           }
         }
-      } catch {
-        // Ignorar
+      } catch (err) {
+        console.warn("AuthProvider: Error limpiando localStorage en signOut:", err.message);
       }
       await supabase.auth.signOut({ scope: "global" });
-    } catch {
+    } catch (err) {
+      console.warn("AuthProvider: Error en signOut:", err.message);
       clearAuth();
     }
   };

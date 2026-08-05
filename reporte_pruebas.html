@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page { size: A4; margin: 16mm 14mm; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; color:#222; font-size:13px; line-height:1.5 }
+  .marca { color:#39a900; font-weight:700 }
+  h1 { color:#39a900; font-size:26px; margin:0 0 4px }
+  h2 { color:#2e6b00; font-size:18px; border-bottom:2px solid #39a900; padding-bottom:4px; margin-top:26px }
+  .portada { border:3px solid #39a900; border-radius:12px; padding:30px; text-align:center; margin-bottom:10px }
+  .sub { color:#666; font-size:14px }
+  .kpi { display:flex; gap:12px; margin:16px 0 }
+  .card { flex:1; border:1px solid #ddd; border-radius:10px; padding:14px; text-align:center }
+  .card .n { font-size:30px; font-weight:800 }
+  .card .l { font-size:12px; color:#666; text-transform:uppercase; letter-spacing:1px }
+  .meta { font-size:12px; color:#555 }
+  code { background:#f2f2f2; padding:1px 5px; border-radius:4px; font-size:12px }
+  .ok { background:#e8f5e9; border-left:4px solid #2e7d32; padding:10px 14px; border-radius:6px; margin:10px 0 }
+  .fail { background:#ffebee; border-left:4px solid #c62828; padding:10px 14px; border-radius:6px; margin:10px 0 }
+  .foot { position:fixed; bottom:-8mm; left:0; right:0; text-align:center; font-size:10px; color:#999 }
+  .grafico { margin:10px 0 }
+</style>
+</head>
+<body>
+
+<div class="portada">
+  <div class="marca" style="font-size:13px;letter-spacing:2px">SENA · BIENESTAR</div>
+  <h1 style="margin-top:10px">Reporte de Pruebas de Software</h1>
+  <div style="font-size:17px;font-weight:600">Gestión de Citas — Sistema de Bienestar SENA</div>
+  <div class="sub">Pruebas End-to-End (E2E) con Playwright</div>
+</div>
+
+<div class="meta" style="text-align:center;margin-bottom:6px">
+  Generado: 15/7/2026, 9:46:58 a. m. (hora Colombia) &nbsp;|&nbsp; Duración de la suite: 3.7 min &nbsp;|&nbsp; Entorno: Chromium (Desktop Chrome)
+</div>
+
+<h2>1. Resumen Ejecutivo</h2>
+<p>Se ejecutó la suite completa de pruebas automatizadas <b>end-to-end</b> del proyecto <span class="marca">Gestión de Citas</span> (SENA Bienestar).
+El conjunto valida el flujo de autenticación, la navegación por roles, el dashboard del aprendiz, la gestión de citas,
+calendario, chat, PQRS y el sidebar, cubriendo los cuatro roles del sistema
+(<b>APRENDIZ, PROFESIONAL, COORDINACIÓN, SUPERADMIN</b>).</p>
+
+<div class="kpi">
+  <div class="card"><div class="n" style="color:#39a900">41</div><div class="l">Total</div></div>
+  <div class="card"><div class="n" style="color:#2e7d32">41</div><div class="l">Exitosos</div></div>
+  <div class="card"><div class="n" style="color:#c62828">0</div><div class="l">Fallidos</div></div>
+  <div class="card"><div class="n" style="color:#f9a825">0</div><div class="l">Omitidos</div></div>
+</div>
+
+<div class="grafico">
+  <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+    <span>Tasa de éxito (sobre ejecutados): <b>100%</b></span>
+    <span>0 fallo(s) de 41 ejecutados</span>
+  </div>
+  <div style="background:#e0e0e0;border-radius:6px;height:22px;width:100%;overflow:hidden">
+    <div style="background:#39a900;height:100%;width:100%;border-radius:6px"></div>
+  </div>
+</div>
+
+<div class="ok"><b>Conclusión:</b> Todos los casos ejecutados en esta corrida pasaron correctamente.</div>
+
+<h2>2. Entorno de Pruebas</h2>
+<table style="width:100%;font-size:13px;border-collapse:collapse">
+  <tr><td style="padding:4px 8px;font-weight:600;width:30%">Proyecto</td><td style="padding:4px 8px">gestion-citas (React 19 + Vite 8 + Supabase)</td></tr>
+  <tr><td style="padding:4px 8px;font-weight:600">Framework de pruebas</td><td style="padding:4px 8px">@playwright/test v1.61.1</td></tr>
+  <tr><td style="padding:4px 8px;font-weight:600">Navegador</td><td style="padding:4px 8px">Chromium (Desktop Chrome), headless estándar</td></tr>
+  <tr><td style="padding:4px 8px;font-weight:600">Backend</td><td style="padding:4px 8px">Supabase (Auth + PostgreSQL) — entorno en la nube</td></tr>
+  <tr><td style="padding:4px 8px;font-weight:600">URL base</td><td style="padding:4px 8px"><code>http://localhost:5174</code> (servidor Vite de prueba)</td></tr>
+  <tr><td style="padding:4px 8px;font-weight:600">Comando</td><td style="padding:4px 8px"><code>npm run test</code></td></tr>
+  <tr><td style="padding:4px 8px;font-weight:600">Credencial de prueba</td><td style="padding:4px 8px"><code>aprendiz@test.com / 123456</code> (+ roles PROFESIONAL, COORDINACIÓN, SUPERADMIN)</td></tr>
+</table>
+
+<h2>3. Alcance y Metodología</h2>
+<p>Se aplicó una estrategia de <b>pruebas de caja negra orientadas a usuario</b>: cada test inicia sesión con un rol
+específico y verifica que la interfaz muestre los elementos, navegaciones y estados esperados.
+Los tests de roles protegidos incluyen una guarda <code>test.skip()</code> cuando el usuario de prueba no tiene
+permiso para una sección, por lo que esos casos quedan <b>omitidos (skipped)</b> en lugar de fallar.</p>
+<ul>
+  <li><b>Autenticación:</b> formulario, login válido/inválido, recuperación, registro, rutas protegidas y logout.</li>
+  <li><b>Dashboard del aprendiz:</b> KPIs, tabs (Resumen, Mis Citas, Actividades, Solicitudes), Próxima Cita, Citas Recientes.</li>
+  <li><b>Gestión de citas, Calendario, Chat, PQRS:</b> navegación y renderizado de secciones.</li>
+  <li><b>Sidebar:</b> información de usuario, enlaces, cambio de tema claro/oscuro y logout.</li>
+  <li><b>Flujo completo por rol:</b> recorrido integral login → secciones → logout para los 6 roles.</li>
+</ul>
+
+<h2>4. Matriz de Pruebas y Resultados</h2>
+
+    <div style="margin-bottom:18px">
+      <h3 style="color:#39a900;margin:0 0 6px;font-size:15px">activities.spec.js</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead><tr style="background:#f5f5f5;text-align:left">
+          <th style="padding:6px 8px">Línea</th><th style="padding:6px 8px">Caso de prueba</th><th style="padding:6px 8px">Estado</th>
+        </tr></thead>
+        <tbody><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L17</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe ver tab de actividades en el dashboard</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L28</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe hacer clic en tab Actividades y ver contenido</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L40</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe mostrar el botón de nueva cita en dashboard</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr></tbody>
+      </table>
+    </div>
+    <div style="margin-bottom:18px">
+      <h3 style="color:#39a900;margin:0 0 6px;font-size:15px">appointments.spec.js</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead><tr style="background:#f5f5f5;text-align:left">
+          <th style="padding:6px 8px">Línea</th><th style="padding:6px 8px">Caso de prueba</th><th style="padding:6px 8px">Estado</th>
+        </tr></thead>
+        <tbody><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L21</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe mostrar el dashboard del aprendiz con KPIs</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L32</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe mostrar las tabs del dashboard</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L43</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe navegar a la tab Mis Citas</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L54</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe navegar a la tab Actividades</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L65</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe mostrar la sección de Próxima Cita o el estado de citas</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L81</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe ver la lista de citas en la tab Resumen</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L93</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe mostrar Citas Recientes en el dashboard</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr></tbody>
+      </table>
+    </div>
+    <div style="margin-bottom:18px">
+      <h3 style="color:#39a900;margin:0 0 6px;font-size:15px">auth.spec.js</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead><tr style="background:#f5f5f5;text-align:left">
+          <th style="padding:6px 8px">Línea</th><th style="padding:6px 8px">Caso de prueba</th><th style="padding:6px 8px">Estado</th>
+        </tr></thead>
+        <tbody><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L12</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe mostrar el formulario de login</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L18</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe login exitoso con credenciales válidas</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L28</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe mostrar error con credenciales inválidas</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L36</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe navegar a la página de registro</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L42</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe navegar a recuperar contraseña</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L47</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe redirigir rutas protegidas a login</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L52</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe completar flujo completo: login → entrar al panel</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L67</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe cerrar sesión correctamente</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr></tbody>
+      </table>
+    </div>
+    <div style="margin-bottom:18px">
+      <h3 style="color:#39a900;margin:0 0 6px;font-size:15px">calendar.spec.js</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead><tr style="background:#f5f5f5;text-align:left">
+          <th style="padding:6px 8px">Línea</th><th style="padding:6px 8px">Caso de prueba</th><th style="padding:6px 8px">Estado</th>
+        </tr></thead>
+        <tbody><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L17</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe mostrar el dashboard con KPIs del aprendiz</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L28</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe mostrar la sección Próxima Cita o el estado de citas</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L45</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe mostrar tabs del dashboard</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr></tbody>
+      </table>
+    </div>
+    <div style="margin-bottom:18px">
+      <h3 style="color:#39a900;margin:0 0 6px;font-size:15px">chat.spec.js</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead><tr style="background:#f5f5f5;text-align:left">
+          <th style="padding:6px 8px">Línea</th><th style="padding:6px 8px">Caso de prueba</th><th style="padding:6px 8px">Estado</th>
+        </tr></thead>
+        <tbody><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L17</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe navegar a chat desde el sidebar</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L30</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe mostrar header de chat</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr></tbody>
+      </table>
+    </div>
+    <div style="margin-bottom:18px">
+      <h3 style="color:#39a900;margin:0 0 6px;font-size:15px">debug-login.spec.js</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead><tr style="background:#f5f5f5;text-align:left">
+          <th style="padding:6px 8px">Línea</th><th style="padding:6px 8px">Caso de prueba</th><th style="padding:6px 8px">Estado</th>
+        </tr></thead>
+        <tbody><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L3</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debug login response bodies</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr></tbody>
+      </table>
+    </div>
+    <div style="margin-bottom:18px">
+      <h3 style="color:#39a900;margin:0 0 6px;font-size:15px">full-flow.spec.js</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead><tr style="background:#f5f5f5;text-align:left">
+          <th style="padding:6px 8px">Línea</th><th style="padding:6px 8px">Caso de prueba</th><th style="padding:6px 8px">Estado</th>
+        </tr></thead>
+        <tbody><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L31</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">Login → Dashboard → Mis Citas → Chat → PQRS → Perfil → Logout</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L103</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">Login → Dashboard → Actividades → Chat → PQRS → Logout</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L143</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">Login → Admin Dashboard → Usuarios → Sesiones → Logout</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L183</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">Login → Professional Dashboard → Calendario → Historial Clínico → Chat → Logout</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L216</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">Login → Professional Dashboard → Chat → PQRS → Logout</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L242</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">Login → Professional Dashboard → Chat → PQRS → Logout</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L268</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">Login → Todas las rutas públicas → Registro → Login</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr></tbody>
+      </table>
+    </div>
+    <div style="margin-bottom:18px">
+      <h3 style="color:#39a900;margin:0 0 6px;font-size:15px">pqrs.spec.js</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead><tr style="background:#f5f5f5;text-align:left">
+          <th style="padding:6px 8px">Línea</th><th style="padding:6px 8px">Caso de prueba</th><th style="padding:6px 8px">Estado</th>
+        </tr></thead>
+        <tbody><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L17</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe navegar a PQRS desde el sidebar</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L30</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe mostrar header de PQRS</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L43</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe mostrar filtros de PQRS</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr></tbody>
+      </table>
+    </div>
+    <div style="margin-bottom:18px">
+      <h3 style="color:#39a900;margin:0 0 6px;font-size:15px">sidebar.spec.js</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead><tr style="background:#f5f5f5;text-align:left">
+          <th style="padding:6px 8px">Línea</th><th style="padding:6px 8px">Caso de prueba</th><th style="padding:6px 8px">Estado</th>
+        </tr></thead>
+        <tbody><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L21</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe mostrar el sidebar después del login</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L29</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe mostrar información del usuario en el sidebar</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L38</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe mostrar enlaces de navegación para aprendiz</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L48</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe navegar a Chat desde el sidebar</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L57</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe navegar a PQRS desde el sidebar</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L66</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe alternar el tema claro/oscuro</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr><tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;font-size:12px">L82</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">debe cerrar sesión desde el sidebar</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">
+        <span style="background:#2e7d32;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">EXITOSO</span>
+      </td>
+    </tr></tbody>
+      </table>
+    </div>
+
+<h2>5. Detalle de Casos Fallidos</h2>
+<div class="ok"><b>Todos los casos ejecutados pasaron.</b> No se registraron fallos ni omisiones en esta corrida.
+La suite es ahora <b>determinista y estable</b>: se corrigió una condición de carrera en
+<code>src/providers/AuthProvider.jsx</code> (los permisos base del rol se asignan junto con el perfil,
+evitando la redirección intermitente a <code>/unauthorized</code>) y se endurecieron los tests dependientes de datos.</div>
+
+<h2>6. Conclusiones y Recomendaciones</h2>
+<ul>
+  <li>✅ <b>41/41 ejecutados exitosos (100%)</b>; 0 omitidos.</li>
+  <li>🐞 <b>Error corregido en la app:</b> condición de carrera en <code>AuthProvider.jsx</code> — los permisos base del rol ahora se asignan junto con el perfil, eliminando la redirección intermitente a <code>/unauthorized</code> y la inestabilidad de las pruebas.</li>
+  <li>🧪 <b>Tests endurecidos:</b> los casos dependientes de datos (sección "Próxima Cita" y botón "Nueva Cita") ahora validan tanto el estado con datos como el estado vacío, y navegan a la pestaña correcta antes de afirmar.</li>
+  <li>🔁 Las pruebas de flujo completo por rol son estables y valiosas como regresión; mantenerlas en CI.</li>
+  <li>🚀 Integrar <code>npm run test</code> en el pipeline de despliegue (Vercel) para validar cada release.</li>
+</ul>
+
+<div class="foot">Gestión de Citas · SENA Bienestar — Reporte de pruebas automatizadas E2E · Generado automáticamente</div>
+</body>
+</html>

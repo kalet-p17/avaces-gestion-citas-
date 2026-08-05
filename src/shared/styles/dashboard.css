@@ -462,6 +462,11 @@
   flex-wrap: wrap;
 }
 
+.card-actions button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 /* --- Appointment Form --- */
 .appointment-form {
   display: flex;

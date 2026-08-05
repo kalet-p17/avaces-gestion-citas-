@@ -43,6 +43,8 @@ test.describe("Actividades", () => {
       test.skip(true, "Usuario sin permisos");
       return;
     }
+    await page.getByRole("button", { name: /mis citas/i }).click();
+    await page.waitForTimeout(1000);
     const nuevaCitaBtn = page.getByRole("button", { name: /nueva cita/i }).first();
     const isVisible = await nuevaCitaBtn.isVisible({ timeout: 5000 }).catch(() => false);
     expect(isVisible).toBeTruthy();

@@ -96,6 +96,14 @@
   --overlay-bg: rgba(0, 0, 0, 0.5);
 
   /* ============================================
+     SIDEBAR
+     ============================================ */
+  --sidebar-divider: rgba(255, 255, 255, 0.08);
+  --sidebar-section-label: rgba(255, 255, 255, 0.4);
+  --sidebar-status-online: #22c55e;
+  --sidebar-avatar-shadow: 0 0 0 2px var(--sidebar-bg);
+
+  /* ============================================
      TRANSICIONES
      ============================================ */
   --transition-fast: 150ms ease;

@@ -10,6 +10,7 @@ import {
   AlertCircle,
   Edit3,
   Repeat,
+  Trash2,
 } from "lucide-react";
 
 const STATUS_CONFIG = {
@@ -25,6 +26,7 @@ function AppointmentCardInner({
   appointment,
   onCancel,
   onEdit,
+  onDelete,
   isAprendiz,
   showEditButton = false,
 }) {
@@ -45,6 +47,8 @@ function AppointmentCardInner({
 
   const canEdit = isAprendiz && showEditButton;
   const canCancel =
+    isAprendiz && ["pending", "confirmed"].includes(status);
+  const canDelete =
     isAprendiz && ["pending", "confirmed"].includes(status);
 
   return (
@@ -86,7 +90,7 @@ function AppointmentCardInner({
         )}
       </div>
 
-      {(canEdit || canCancel) && (
+      {(canEdit || canCancel || canDelete) && (
         <div className="card-actions">
           {canEdit && (
             <button onClick={onEdit} className="btn-secondary btn-sm">
@@ -105,6 +109,20 @@ function AppointmentCardInner({
             >
               <XCircle size={14} />
               Cancelar
+            </button>
+          )}
+          {canDelete && onDelete && (
+            <button
+              onClick={() => {
+                if (window.confirm("¿Eliminar esta cita permanentemente? Esta acción no se puede deshacer.")) {
+                  onDelete();
+                }
+              }}
+              className="btn-danger btn-sm"
+              style={{ background: "#ef4444", borderColor: "#ef4444" }}
+            >
+              <Trash2 size={14} />
+              Eliminar
             </button>
           )}
         </div>

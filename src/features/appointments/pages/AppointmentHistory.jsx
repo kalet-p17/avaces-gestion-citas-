@@ -6,8 +6,8 @@ import { AppointmentEditForm } from "../components/AppointmentEditForm";
 import { History, Calendar, Filter } from "lucide-react";
 
 export default function AppointmentHistory() {
-  const { fetchHistory, cancelAppointment, editAppointment, isLoading, isUpdating } =
-   useAppointments();
+const { fetchHistory, cancelAppointment, editAppointment, deleteAppointment, isLoading, isUpdating } =
+  useAppointments();
   const [history, setHistory] = useState([]);
   const [currentFilters, setCurrentFilters] = useState({});
   const [editingAppointment, setEditingAppointment] = useState(null);
@@ -99,6 +99,7 @@ export default function AppointmentHistory() {
                 isAprendiz={true}
                 onCancel={() => handleCancel(apt.id)}
                 onEdit={() => setEditingAppointment(apt)}
+                onDelete={() => deleteAppointment(apt.id)}
                 showEditButton={["pending", "confirmed", "rescheduled"].includes(
                   apt.status,
                 )}

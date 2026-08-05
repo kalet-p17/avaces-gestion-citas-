@@ -1,0 +1,1093 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\FORMACION\\Desktop\\XD\\dev\\gestion_citas\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--list"
+    ],
+    "configFile": "C:\\Users\\FORMACION\\Desktop\\XD\\dev\\gestion_citas\\playwright.config.js",
+    "rootDir": "C:/Users/FORMACION/Desktop/XD/dev/gestion_citas/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {},
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/FORMACION/Desktop/XD/dev/gestion_citas/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "C:/Users/FORMACION/Desktop/XD/dev/gestion_citas/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "html",
+        {
+          "open": "never"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "pw-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.61.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npx vite --port 5174",
+      "url": "http://localhost:5174",
+      "reuseExistingServer": true,
+      "timeout": 60000
+    }
+  },
+  "suites": [
+    {
+      "title": "activities.spec.js",
+      "file": "activities.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Actividades",
+          "file": "activities.spec.js",
+          "line": 16,
+          "column": 6,
+          "specs": [
+            {
+              "title": "debe ver tab de actividades en el dashboard",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a2ad297cec5e4293350c-7171261f9cea25b2a248",
+              "file": "activities.spec.js",
+              "line": 17,
+              "column": 3
+            },
+            {
+              "title": "debe hacer clic en tab Actividades y ver contenido",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a2ad297cec5e4293350c-f77015681063dd45b1cc",
+              "file": "activities.spec.js",
+              "line": 28,
+              "column": 3
+            },
+            {
+              "title": "debe mostrar el botón de nueva cita en dashboard",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a2ad297cec5e4293350c-d6fe2bf5531eca36b280",
+              "file": "activities.spec.js",
+              "line": 40,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "appointments.spec.js",
+      "file": "appointments.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Gestión de Citas",
+          "file": "appointments.spec.js",
+          "line": 16,
+          "column": 6,
+          "specs": [
+            {
+              "title": "debe mostrar el dashboard del aprendiz con KPIs",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a88641fca80ea24684a9-e720358d570fad3a527c",
+              "file": "appointments.spec.js",
+              "line": 21,
+              "column": 3
+            },
+            {
+              "title": "debe mostrar las tabs del dashboard",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a88641fca80ea24684a9-e95a2a9985fd348c7980",
+              "file": "appointments.spec.js",
+              "line": 32,
+              "column": 3
+            },
+            {
+              "title": "debe navegar a la tab Mis Citas",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a88641fca80ea24684a9-d5a9742b8a9e65fd1941",
+              "file": "appointments.spec.js",
+              "line": 43,
+              "column": 3
+            },
+            {
+              "title": "debe navegar a la tab Actividades",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a88641fca80ea24684a9-073aff34d29281cd98e8",
+              "file": "appointments.spec.js",
+              "line": 54,
+              "column": 3
+            },
+            {
+              "title": "debe mostrar la sección de Próxima Cita o el estado de citas",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a88641fca80ea24684a9-0a1a250f1e8d12b93ef3",
+              "file": "appointments.spec.js",
+              "line": 65,
+              "column": 3
+            },
+            {
+              "title": "debe ver la lista de citas en la tab Resumen",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a88641fca80ea24684a9-c20ef6f23a963e6eefbb",
+              "file": "appointments.spec.js",
+              "line": 81,
+              "column": 3
+            },
+            {
+              "title": "debe mostrar Citas Recientes en el dashboard",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a88641fca80ea24684a9-563b52c361a6cd3270b8",
+              "file": "appointments.spec.js",
+              "line": 93,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "auth.spec.js",
+      "file": "auth.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Autenticación",
+          "file": "auth.spec.js",
+          "line": 6,
+          "column": 6,
+          "specs": [
+            {
+              "title": "debe mostrar el formulario de login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "d5ed79a6b333c2ba7209-136867f23d8ccefe1f8d",
+              "file": "auth.spec.js",
+              "line": 12,
+              "column": 3
+            },
+            {
+              "title": "debe login exitoso con credenciales válidas",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "d5ed79a6b333c2ba7209-1421029579546858cd4e",
+              "file": "auth.spec.js",
+              "line": 18,
+              "column": 3
+            },
+            {
+              "title": "debe mostrar error con credenciales inválidas",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "d5ed79a6b333c2ba7209-d9a3a2677f3b4e4b1a9b",
+              "file": "auth.spec.js",
+              "line": 28,
+              "column": 3
+            },
+            {
+              "title": "debe navegar a la página de registro",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "d5ed79a6b333c2ba7209-3850dcf67f612ee4fce8",
+              "file": "auth.spec.js",
+              "line": 36,
+              "column": 3
+            },
+            {
+              "title": "debe navegar a recuperar contraseña",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "d5ed79a6b333c2ba7209-b8c3e29cf2136341c7c4",
+              "file": "auth.spec.js",
+              "line": 42,
+              "column": 3
+            },
+            {
+              "title": "debe redirigir rutas protegidas a login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "d5ed79a6b333c2ba7209-0bf73cf4b48bc79b6110",
+              "file": "auth.spec.js",
+              "line": 47,
+              "column": 3
+            },
+            {
+              "title": "debe completar flujo completo: login → entrar al panel",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "d5ed79a6b333c2ba7209-a90d7e851deb103d6fc1",
+              "file": "auth.spec.js",
+              "line": 52,
+              "column": 3
+            },
+            {
+              "title": "debe cerrar sesión correctamente",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "d5ed79a6b333c2ba7209-6a474ced10f7974091aa",
+              "file": "auth.spec.js",
+              "line": 67,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "calendar.spec.js",
+      "file": "calendar.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Calendario",
+          "file": "calendar.spec.js",
+          "line": 16,
+          "column": 6,
+          "specs": [
+            {
+              "title": "debe mostrar el dashboard con KPIs del aprendiz",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a24ae44a634413bdfd70-9ec46c0eba7a00fcbbcd",
+              "file": "calendar.spec.js",
+              "line": 17,
+              "column": 3
+            },
+            {
+              "title": "debe mostrar la sección Próxima Cita o el estado de citas",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a24ae44a634413bdfd70-eb307ed80cfcbc099be4",
+              "file": "calendar.spec.js",
+              "line": 28,
+              "column": 3
+            },
+            {
+              "title": "debe mostrar tabs del dashboard",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "a24ae44a634413bdfd70-28fa1fbf217e59c6f4b1",
+              "file": "calendar.spec.js",
+              "line": 45,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "chat.spec.js",
+      "file": "chat.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Chat",
+          "file": "chat.spec.js",
+          "line": 16,
+          "column": 6,
+          "specs": [
+            {
+              "title": "debe navegar a chat desde el sidebar",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "3e6486b881f4eb937326-de29ff753d0f1e9966ef",
+              "file": "chat.spec.js",
+              "line": 17,
+              "column": 3
+            },
+            {
+              "title": "debe mostrar header de chat",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "3e6486b881f4eb937326-621e7ad84cc0fff2c5e2",
+              "file": "chat.spec.js",
+              "line": 30,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "debug-login.spec.js",
+      "file": "debug-login.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "debug login response bodies",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "eaf68bd9822d11fa3e32-a5c4e40ea0a7ffdccb70",
+          "file": "debug-login.spec.js",
+          "line": 3,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "full-flow.spec.js",
+      "file": "full-flow.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Flujo Completo - Rol APRENDIZ",
+          "file": "full-flow.spec.js",
+          "line": 30,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Login → Dashboard → Mis Citas → Chat → PQRS → Perfil → Logout",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "1f732eed279e3cef44c0-0fd450db204c39e6fa64",
+              "file": "full-flow.spec.js",
+              "line": 31,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Flujo Completo - Rol COORDINACION",
+          "file": "full-flow.spec.js",
+          "line": 102,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Login → Dashboard → Actividades → Chat → PQRS → Logout",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "1f732eed279e3cef44c0-b62c686482f043d5a81d",
+              "file": "full-flow.spec.js",
+              "line": 103,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Flujo Completo - Rol SUPERADMIN",
+          "file": "full-flow.spec.js",
+          "line": 142,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Login → Admin Dashboard → Usuarios → Sesiones → Logout",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "1f732eed279e3cef44c0-726926d462bece4cbe37",
+              "file": "full-flow.spec.js",
+              "line": 143,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Flujo Completo - Rol PSICOLOGIA",
+          "file": "full-flow.spec.js",
+          "line": 182,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Login → Professional Dashboard → Calendario → Historial Clínico → Chat → Logout",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "1f732eed279e3cef44c0-d4937469083e04ce6dc8",
+              "file": "full-flow.spec.js",
+              "line": 183,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Flujo Completo - Rol ENFERMERIA",
+          "file": "full-flow.spec.js",
+          "line": 215,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Login → Professional Dashboard → Chat → PQRS → Logout",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "1f732eed279e3cef44c0-e7cb24b4d4505b4bc08c",
+              "file": "full-flow.spec.js",
+              "line": 216,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Flujo Completo - Rol TRABAJO_SOCIAL",
+          "file": "full-flow.spec.js",
+          "line": 241,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Login → Professional Dashboard → Chat → PQRS → Logout",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "1f732eed279e3cef44c0-0ec100e8fee7bd188c6b",
+              "file": "full-flow.spec.js",
+              "line": 242,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Flujo de Navegación Completo",
+          "file": "full-flow.spec.js",
+          "line": 267,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Login → Todas las rutas públicas → Registro → Login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "1f732eed279e3cef44c0-fdc13bdd875c309e2130",
+              "file": "full-flow.spec.js",
+              "line": 268,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "pqrs.spec.js",
+      "file": "pqrs.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "PQRS",
+          "file": "pqrs.spec.js",
+          "line": 16,
+          "column": 6,
+          "specs": [
+            {
+              "title": "debe navegar a PQRS desde el sidebar",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "fe633a089939a42a49cc-93312fdd7cd5a58f5094",
+              "file": "pqrs.spec.js",
+              "line": 17,
+              "column": 3
+            },
+            {
+              "title": "debe mostrar header de PQRS",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "fe633a089939a42a49cc-5f66ba74f84ffee38c62",
+              "file": "pqrs.spec.js",
+              "line": 30,
+              "column": 3
+            },
+            {
+              "title": "debe mostrar filtros de PQRS",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "fe633a089939a42a49cc-e5d9ccb5226170f4c7e0",
+              "file": "pqrs.spec.js",
+              "line": 43,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "sidebar.spec.js",
+      "file": "sidebar.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Sidebar y Navegación",
+          "file": "sidebar.spec.js",
+          "line": 16,
+          "column": 6,
+          "specs": [
+            {
+              "title": "debe mostrar el sidebar después del login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "62bb8628dc23ecd5cc22-35a5abda9802feec7756",
+              "file": "sidebar.spec.js",
+              "line": 21,
+              "column": 3
+            },
+            {
+              "title": "debe mostrar información del usuario en el sidebar",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "62bb8628dc23ecd5cc22-e8f6f1fd02ae7ca1beaa",
+              "file": "sidebar.spec.js",
+              "line": 29,
+              "column": 3
+            },
+            {
+              "title": "debe mostrar enlaces de navegación para aprendiz",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "62bb8628dc23ecd5cc22-3492a991a45a7171b17e",
+              "file": "sidebar.spec.js",
+              "line": 38,
+              "column": 3
+            },
+            {
+              "title": "debe navegar a Chat desde el sidebar",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "62bb8628dc23ecd5cc22-49610e023fe946c94a2f",
+              "file": "sidebar.spec.js",
+              "line": 48,
+              "column": 3
+            },
+            {
+              "title": "debe navegar a PQRS desde el sidebar",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "62bb8628dc23ecd5cc22-749b034b6005ca6da416",
+              "file": "sidebar.spec.js",
+              "line": 57,
+              "column": 3
+            },
+            {
+              "title": "debe alternar el tema claro/oscuro",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "62bb8628dc23ecd5cc22-2dad8709691e0e9f206c",
+              "file": "sidebar.spec.js",
+              "line": 66,
+              "column": 3
+            },
+            {
+              "title": "debe cerrar sesión desde el sidebar",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "62bb8628dc23ecd5cc22-193ccc20610f05b86ff6",
+              "file": "sidebar.spec.js",
+              "line": 82,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-07-22T19:35:16.313Z",
+    "duration": 205.90099999999995,
+    "expected": 0,
+    "skipped": 41,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

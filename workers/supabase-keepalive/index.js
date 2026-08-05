@@ -10,7 +10,7 @@ const ANON_KEY =
 const PING_TABLE = "roles";
 
 export default {
-  async scheduled(event, env, ctx) {
+  async scheduled(_event, _env, _ctx) {
     const url = `${SUPABASE_URL}/rest/v1/${PING_TABLE}?select=id&limit=1`;
 
     try {

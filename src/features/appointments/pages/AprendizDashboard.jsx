@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 
 export default function AprendizDashboard() {
-  const { appointments, fetchAppointments, cancelAppointment, editAppointment, isLoading, isUpdating } =
+  const { appointments, fetchAppointments, cancelAppointment, editAppointment, deleteAppointment, isLoading, isUpdating } =
     useAppointments();
   const { activities, enrollments, fetchActivities, fetchUserEnrollments, enrollInActivity, cancelEnrollment } =
     useActivities();
@@ -254,6 +254,7 @@ export default function AprendizDashboard() {
                 isAprendiz={true}
                 onCancel={() => cancelAppointment(apt.id)}
                 onEdit={() => setEditingAppointment(apt)}
+                onDelete={() => deleteAppointment(apt.id)}
                 showEditButton={["pending", "confirmed", "rescheduled"].includes(apt.status)}
               />
             ))}
@@ -331,6 +332,7 @@ export default function AprendizDashboard() {
                   isAprendiz={true}
                   onCancel={() => cancelAppointment(apt.id)}
                   onEdit={() => setEditingAppointment(apt)}
+                  onDelete={() => deleteAppointment(apt.id)}
                   showEditButton={["pending", "confirmed", "rescheduled"].includes(apt.status)}
                 />
               ))
@@ -451,6 +453,7 @@ export default function AprendizDashboard() {
                 isAprendiz={true}
                 onCancel={() => cancelAppointment(apt.id)}
                 onEdit={() => setEditingAppointment(apt)}
+                onDelete={() => deleteAppointment(apt.id)}
                 showEditButton={["pending", "confirmed", "rescheduled"].includes(apt.status)}
               />
             ))

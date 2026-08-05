@@ -101,6 +101,11 @@ export default function Login() {
   const { signIn, signOut, error, profile, user } = useAuth();
   const navigate = useNavigate();
 
+  // El botón vuelve a "Iniciar Sesión" si el contexto reporta un error
+  // (p. ej. perfil no encontrado tras autenticar), en lugar de quedar
+  // colgado en "Accediendo...".
+  const isSubmitting = submitted && !error;
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitted(true);
@@ -272,9 +277,9 @@ export default function Login() {
           <button
             type="submit"
             className="sena-submit-btn"
-            disabled={submitted}
+            disabled={isSubmitting}
           >
-            {submitted ? (
+            {isSubmitting ? (
               <>
                 <Loader2 size={18} className="spin" />
                 Accediendo...

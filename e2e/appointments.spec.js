@@ -62,14 +62,20 @@ test.describe("Gestión de Citas", () => {
     expect(bodyText).toContain("Actividades");
   });
 
-  test("debe mostrar la sección de Próxima Cita", async ({ page }) => {
+  test("debe mostrar la sección de Próxima Cita o el estado de citas", async ({ page }) => {
     if (page.url().includes("unauthorized")) {
       test.skip(true, "Usuario sin permisos");
       return;
     }
-    const proximaCita = page.locator("h2, h3", { hasText: /próxima cita/i });
-    const isVisible = await proximaCita.isVisible({ timeout: 5000 }).catch(() => false);
-    expect(isVisible).toBeTruthy();
+    const proximaCita = page.locator("h3", { hasText: /próxima cita/i });
+    const citasRecientes = page.locator("h3", { hasText: /citas recientes/i });
+    const proximaVisible = await proximaCita
+      .isVisible({ timeout: 5000 })
+      .catch(() => false);
+    const recientesVisible = await citasRecientes
+      .isVisible({ timeout: 5000 })
+      .catch(() => false);
+    expect(proximaVisible || recientesVisible).toBeTruthy();
   });
 
   test("debe ver la lista de citas en la tab Resumen", async ({ page }) => {

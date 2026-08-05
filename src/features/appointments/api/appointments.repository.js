@@ -284,4 +284,16 @@ export class AppointmentRepository {
     if (error) throw new Error(`Error fetching historial: ${error.message}`);
     return data || [];
   }
+
+  // DELETE: Eliminar cita permanentemente
+  static async delete(id) {
+    const { error } = await withNetworkRetry(
+      () =>
+        supabase.from("appointments").delete().eq("id", id),
+      { label: "eliminar cita" },
+    );
+
+    if (error) throw new Error(`Error eliminando cita: ${error.message}`);
+    return true;
+  }
 }

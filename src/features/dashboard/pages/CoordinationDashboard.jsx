@@ -1,9 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import { useDashboard } from "../../appointments/hooks/useDashboard";
 import { KPICard } from "../../../shared/components/KPICard";
-import { DependencyChar } from "../../../shared/components/DependencyChar";
-import { MonthlyTrendChart } from "../../../shared/MonthlyTrendChart";
-import { ProfessionalTable } from "../../../shared/components/ProfessinalTable";
+// recharts es pesado (~130KB): se carga de forma diferida en su propio chunk.
+const DependencyChar = lazy(() =>
+  import("../../../shared/components/DependencyChar"),
+);
+const MonthlyTrendChart = lazy(() =>
+  import("../../../shared/MonthlyTrendChart"),
+);
+const ProfessionalTable = lazy(() =>
+  import("../../../shared/components/ProfessionalTable"),
+);
 import { ActivityManagement } from "../../activities/components/ActivityManagement";
 import { RefreshCw, Calendar, Download, BarChart3, ClipboardList } from "lucide-react";
 import { format, subMonths } from "date-fns";
@@ -169,15 +176,19 @@ export default function CoordinationDashboard() {
           )}
 
           {/* GRÁFICAS */}
-          <section className="charts-grid">
-            <DependencyChar data={byDependency} />
-            <MonthlyTrendChart data={monthlyTrend} />
-          </section>
+          <Suspense fallback={<div className="loading-screen">Cargando gráficas…</div>}>
+            <section className="charts-grid">
+              <DependencyChar data={byDependency} />
+              <MonthlyTrendChart data={monthlyTrend} />
+            </section>
+          </Suspense>
 
           {/* TABLA PROFESIONALES */}
-          <section className="table-section">
-            <ProfessionalTable data={professionals} />
-          </section>
+          <Suspense fallback={<div className="loading-screen">Cargando tabla…</div>}>
+            <section className="table-section">
+              <ProfessionalTable data={professionals} />
+            </section>
+          </Suspense>
         </>
       )}
 

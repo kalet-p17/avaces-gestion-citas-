@@ -1,4 +1,5 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
+import { supabase } from "../../../lib/supabase";
 import { AppointmentRepository } from "../api/appointments.repository";
 import { toast } from "sonner";
 import { useAuth } from "../../../providers/useAuth";
@@ -12,11 +13,100 @@ const STATUS = {
   ERROR: "error",
 };
 
+// Buscar un profesional disponible en la dependencia
+const findAvailableProfessional = async (dependencyId) => {
+  try {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("id")
+      .eq("dependency_id", dependencyId)
+      .in("role_id", [3, 4, 5]) // PSICOLOGIA, ENFERMERIA, TRABAJO_SOCIAL
+      .eq("is_active", true)
+      .limit(1)
+      .maybeSingle();
+
+    if (error) {
+      console.warn("No se pudo encontrar profesional:", error.message);
+      return null;
+    }
+
+    return data?.id || null;
+  } catch (err) {
+    console.warn("Error buscando profesional:", err.message);
+    return null;
+  }
+};
+
 export function useAppointments() {
   const [appointments, setAppointments] = useState([]);
   const [status, setStatus] = useState(STATUS.IDLE);
   const [error, setError] = useState(null);
   const { user, profile, isAprendiz } = useAuth();
+
+  // Subscribe to realtime changes on appointments
+  useEffect(() => {
+    if (!user?.id) return;
+
+    let channel;
+
+    try {
+      const roleFilters = isAprendiz()
+        ? { user_id: { eq: user.id } }
+        : { dependency_id: { eq: profile?.dependency_id } };
+
+      channel = supabase
+        .channel(`appointments:userId=eq.${user.id}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "*",
+            schema: "public",
+            table: "appointments",
+            filter: isAprendiz()
+              ? `user_id=eq.${user.id}`
+              : `dependency_id=eq.${profile?.dependency_id}`,
+          },
+          (payload) => {
+            const newApt = payload.new;
+            const oldApt = payload.old;
+
+            setAppointments((prev) => {
+              switch (payload.eventType) {
+                case "INSERT":
+                  return [...prev, newApt];
+                case "UPDATE":
+                  return prev.map((apt) =>
+                    apt.id === newApt.id ? { ...apt, ...newApt } : apt,
+                  );
+                case "DELETE":
+                  return prev.filter((apt) => apt.id !== oldApt.id);
+                default:
+                  return prev;
+              }
+            });
+          },
+        )
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") {
+            console.log("Conectado a cambios en tiempo real de citas");
+          } else if (status === "CHANNEL_ERROR") {
+            console.warn("Realtime no disponible para citas - usando refetch manual");
+          }
+        });
+    } catch (err) {
+      console.warn("Error configurando realtime para citas:", err.message);
+    }
+
+    return () => {
+      if (channel) {
+        try {
+          supabase.removeChannel(channel);
+        } catch (err) {
+          console.warn("Error limpiando canal de realtime:", err.message);
+        }
+      }
+    };
+  }, [user?.id, profile?.dependency_id, isAprendiz]);
 
   // FETCH: Obtener citas según el rol automáticamente
   const fetchAppointments = useCallback(
@@ -74,9 +164,13 @@ export function useAppointments() {
       }
 
       // Crear la cita
+      // Asignar profesional de la dependencia seleccionada automáticamente
+      const professionalId = await findAvailableProfessional(formData.dependency_id);
+
       const newAppointment = await AppointmentRepository.create({
         ...formData,
         user_id: user.id,
+        professional_id: professionalId,
         status: "pending",
       });
 
@@ -189,6 +283,32 @@ export function useAppointments() {
     [user],
   );
 
+  // DELETE: Eliminar cita permanentemente (solo dueño o admin)
+  const deleteAppointment = async (appointmentId) => {
+    setStatus(STATUS.UPDATING);
+
+    try {
+      if (!window.confirm("¿Eliminar esta cita permanentemente? Esta acción no se puede deshacer.")) {
+        return { success: false, error: "Cancelado por el usuario" };
+      }
+
+      await AppointmentRepository.delete(appointmentId);
+
+      // Optimistic update: quitar de la lista
+      setAppointments((prev) => prev.filter((app) => app.id !== appointmentId));
+
+      toast.success("Cita eliminada");
+      return { success: true };
+    } catch (err) {
+      const msg = err?.message || "Error eliminando cita";
+      console.error("deleteAppointment error:", err);
+      toast.error(msg);
+      return { success: false, error: msg };
+    } finally {
+      setStatus(STATUS.IDLE);
+    }
+  };
+
   return {
     appointments,
     status,
@@ -202,6 +322,7 @@ export function useAppointments() {
     cancelAppointment,
     editAppointment,
     rescheduleAppointment,
+    deleteAppointment,
     fetchHistory,
   };
 }
