@@ -296,4 +296,80 @@ export class AppointmentRepository {
     if (error) throw new Error(`Error eliminando cita: ${error.message}`);
     return true;
   }
+
+  // GET PROFESSIONAL KPIs: Obtener métricas del dashboard profesional
+  static async getProfessionalKPIs(dependencyId) {
+    const today = new Date().toISOString().split("T")[0];
+
+    const [total, pending, completed, todayCount] = await Promise.all([
+      withNetworkRetry(
+        () =>
+          supabase
+            .from("appointments")
+            .select("id", { count: "exact", head: true })
+            .eq("dependency_id", dependencyId),
+        { label: "contar citas totales" },
+      ),
+      withNetworkRetry(
+        () =>
+          supabase
+            .from("appointments")
+            .select("id", { count: "exact", head: true })
+            .eq("dependency_id", dependencyId)
+            .eq("status", "pending"),
+        { label: "contar citas pendientes" },
+      ),
+      withNetworkRetry(
+        () =>
+          supabase
+            .from("appointments")
+            .select("id", { count: "exact", head: true })
+            .eq("dependency_id", dependencyId)
+            .eq("status", "completed"),
+        { label: "contar citas completadas" },
+      ),
+      withNetworkRetry(
+        () =>
+          supabase
+            .from("appointments")
+            .select("id", { count: "exact", head: true })
+            .eq("dependency_id", dependencyId)
+            .eq("scheduled_date", today),
+        { label: "contar citas de hoy" },
+      ),
+    ]);
+
+    return {
+      total_appointments: total.count || 0,
+      pending_appointments: pending.count || 0,
+      completed_appointments: completed.count || 0,
+      today_appointments: todayCount.count || 0,
+    };
+  }
+
+  // GET TODAY APPOINTMENTS: Obtener citas de hoy para una dependencia
+  static async getTodayAppointments(dependencyId) {
+    const today = new Date().toISOString().split("T")[0];
+
+    const { data, error } = await withNetworkRetry(
+      () =>
+        supabase
+          .from("appointments")
+          .select(
+            `
+            id, status, scheduled_date, scheduled_time, reason, notes,
+            profiles!appointments_user_id_fkey(full_name, document_number),
+            dependencies(name, color)
+          `,
+          )
+          .eq("dependency_id", dependencyId)
+          .eq("scheduled_date", today)
+          .order("scheduled_time")
+          .limit(20),
+      { label: "cargar citas de hoy" },
+    );
+
+    if (error) throw error;
+    return data || [];
+  }
 }

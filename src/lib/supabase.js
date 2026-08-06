@@ -16,7 +16,11 @@ if (!supabaseUrl || !supabaseKey) {
 
 // storageKey fijo según el ref del proyecto para conservar la sesión
 // aunque cambiemos la URL base (proxy en dev).
-const PROJECT_REF = "ammhntxpbtgloswvswkf";
+const PROJECT_REF = import.meta.env.VITE_SUPABASE_PROJECT_REF;
+
+if (!PROJECT_REF) {
+  throw new Error("Falta la variable de entorno VITE_SUPABASE_PROJECT_REF");
+}
 
 export const supabase = createClient(supabaseUrl, supabaseKey, {
   auth: {

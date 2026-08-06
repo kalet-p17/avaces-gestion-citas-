@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import {DashboardRepository} from '../api/dashboard.repository';
 import {toast} from 'sonner';
 import { startOfMonth, endOfMonth, format } from 'date-fns';
+import { exportToCSV as exportCSV } from '../../../shared/utils/exportUtils';
 
 export function useDashboard() {
     const [kpis, setKpis] = useState(null);
@@ -44,42 +45,29 @@ export function useDashboard() {
                 range || dateRange
             );
 
-            //Transformar a formato plano para exel 
+            //Transformar a formato plano para excel
             const flatData = data.map((item) => ({
                 ID: item.id,
                 fecha_Cita: item.scheduled_date,
                 Hora: item.scheduled_time,
                 Dependencia: item.dependencies?.name,
                 Aprendiz: item.aprendiz?.full_name,
-                    Documento: item.aprendiz?.document_number,
+                Documento: item.aprendiz?.document_number,
                 Profesional: item.professional?.full_name || 'Sin asignar',
                 Estado: item.status,
                 Motivo: item.reason,
                 Notas: item.notes,
                 Fecha_Creacion: item.created_at,
-             }));
+            }));
 
-             //crear CSV
-             const headers = Object.keys(flatData[0]);
-             const csv = [
-                headers.join(','),
-                ...flatData.map((row) =>
-                    headers.map((h) => `"${row[h] || ''}"`).join(','),
-                ),
-             ].join('\n');
+            // Usar exportUtils para generar CSV
+            exportCSV(flatData, 'reporte_bienestar');
 
-                //descargar
-                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-                const link = document.createElement('a');
-                link.href = URL.createObjectURL(blob);
-                link.download = `reporte_bienestar_${format(new Date(), 'yyyyMMdd')}.csv`;
-                link.click();
-
-                toast.success('Reporte descargado');
-            } catch {
-                toast.error('Error exportar datos');                
-            }
-        };
+            toast.success('Reporte descargado');
+        } catch {
+            toast.error('Error exportar datos');
+        }
+    };
 
     return {
         kpis,

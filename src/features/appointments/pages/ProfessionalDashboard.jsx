@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { supabase } from "../../../lib/supabase";
 import { useAuth } from "../../../providers/useAuth";
 import { AppointmentCard } from "../components/AppointmentCard";
 import { AppointmentRepository } from "../api/appointments.repository";
@@ -36,35 +35,8 @@ export default function ProfessionalDashboard() {
   // KPIs del dashboard
   const fetchDashboardData = async () => {
     try {
-      const today = new Date().toISOString().split("T")[0];
-      const [totalRes, pendingRes, completedRes, todayRes] = await Promise.all([
-        supabase
-          .from("appointments")
-          .select("id", { count: "exact", head: true })
-          .eq("dependency_id", depId),
-        supabase
-          .from("appointments")
-          .select("id", { count: "exact", head: true })
-          .eq("dependency_id", depId)
-          .eq("status", "pending"),
-        supabase
-          .from("appointments")
-          .select("id", { count: "exact", head: true })
-          .eq("dependency_id", depId)
-          .eq("status", "completed"),
-        supabase
-          .from("appointments")
-          .select("id", { count: "exact", head: true })
-          .eq("dependency_id", depId)
-          .eq("scheduled_date", today),
-      ]);
-
-      setDashboardData({
-        total_appointments: totalRes.count || 0,
-        pending_appointments: pendingRes.count || 0,
-        completed_appointments: completedRes.count || 0,
-        today_appointments: todayRes.count || 0,
-      });
+      const data = await AppointmentRepository.getProfessionalKPIs(depId);
+      setDashboardData(data);
     } catch (err) {
       console.error(err);
       toast.error("Error cargando métricas");
@@ -74,20 +46,8 @@ export default function ProfessionalDashboard() {
   // Citas de hoy
   const fetchTodayAppointments = async () => {
     try {
-      const today = new Date().toISOString().split("T")[0];
-      const { data } = await supabase
-        .from("appointments")
-        .select(
-          `id, status, scheduled_date, scheduled_time, reason, notes,
-          profiles!appointments_user_id_fkey(full_name, document_number),
-          dependencies(name, color)`,
-        )
-        .eq("dependency_id", depId)
-        .eq("scheduled_date", today)
-        .order("scheduled_time")
-        .limit(20);
-
-      setTodayAppointments(data || []);
+      const data = await AppointmentRepository.getTodayAppointments(depId);
+      setTodayAppointments(data);
     } catch (err) {
       console.error(err);
       toast.error("Error cargando agenda del día");
@@ -98,23 +58,12 @@ export default function ProfessionalDashboard() {
   const fetchAppointments = async () => {
     setLoading(true);
     try {
-      let query = supabase
-        .from("appointments")
-        .select(
-          `*,
-          profiles!appointments_user_id_fkey(full_name, document_number),
-          dependencies(name, color)`,
-        )
-        .eq("dependency_id", depId)
-        .order("scheduled_date", { ascending: false });
-
+      const filters = { dependencyId: depId };
       if (filter !== "all") {
-        query = query.eq("status", filter);
+        filters.status = filter;
       }
-
-      const { data, error } = await query;
-      if (error) throw error;
-      setAllAppointments(data || []);
+      const data = await AppointmentRepository.fetch(filters);
+      setAllAppointments(data);
     } catch (err) {
       console.error(err);
       toast.error("Error cargando citas");

@@ -39,11 +39,6 @@ const ROLE_DEPENDENCY_MAP = {
   [ROLE_IDS.APRENDIZ]: DEPENDENCY_IDS.GENERAL,
 };
 
-// Roles disponibles para registro público (sin SUPERADMIN)
-const PUBLIC_ROLES = ROLES_LIST.filter(
-  (r) => r.id !== ROLE_IDS.SUPERADMIN
-);
-
 // Roles que pueden ser creados por administradores (todos)
 const ADMIN_CREATED_ROLES = ROLES_LIST;
 
@@ -370,49 +365,53 @@ export default function Register() {
             </div>
           </div>
 
-          {/* Selección de rol */}
-          <div className="admin-fields-divider">
-            <span>Tu rol en el sistema</span>
-          </div>
+          {/* Selección de rol (solo visible para admin) */}
+          {isAdmin && (
+            <>
+              <div className="admin-fields-divider">
+                <span>Rol del usuario</span>
+              </div>
 
-          {/* Rol */}
-          <div
-            className={`login-field-centered ${
-              focusedField === "roleId" ? "focused" : ""
-            }`}
-          >
-            <label htmlFor="reg-role">
-              Rol <span className="required">*</span>
-            </label>
-            <div className="input-wrapper-centered">
-              <Users size={18} className="input-icon-centered" />
-              <select
-                id="reg-role"
-                name="roleId"
-                value={formData.roleId}
-                onChange={(e) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    roleId: Number(e.target.value),
-                  }))
-                }
-                onFocus={() => setFocusedField("roleId")}
-                onBlur={() => setFocusedField(null)}
-                className="select-centered"
+              {/* Rol */}
+              <div
+                className={`login-field-centered ${
+                  focusedField === "roleId" ? "focused" : ""
+                }`}
               >
-                {(isAdmin ? ADMIN_CREATED_ROLES : PUBLIC_ROLES).map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <span className="field-hint">
-              Se asignará a dependencia:{" "}
-              {dependencies.find((d) => d.id === formData.dependencyId)
-                ?.name || "Cargando..."}
-            </span>
-          </div>
+                <label htmlFor="reg-role">
+                  Rol <span className="required">*</span>
+                </label>
+                <div className="input-wrapper-centered">
+                  <Users size={18} className="input-icon-centered" />
+                  <select
+                    id="reg-role"
+                    name="roleId"
+                    value={formData.roleId}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        roleId: Number(e.target.value),
+                      }))
+                    }
+                    onFocus={() => setFocusedField("roleId")}
+                    onBlur={() => setFocusedField(null)}
+                    className="select-centered"
+                  >
+                    {ADMIN_CREATED_ROLES.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <span className="field-hint">
+                  Se asignará a dependencia:{" "}
+                  {dependencies.find((d) => d.id === formData.dependencyId)
+                    ?.name || "Cargando..."}
+                </span>
+              </div>
+            </>
+          )}
 
           {/* Dependencia (solo visible para admin) */}
           {isAdmin && (

@@ -37,18 +37,30 @@ export function DependencyManagement() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const trimmedName = form.name.trim();
+    if (!trimmedName) {
+      toast.error("El nombre es obligatorio");
+      return;
+    }
+    const duplicate = dependencies.find(
+      (d) => d.name.toLowerCase() === trimmedName.toLowerCase() && d.id !== editing?.id
+    );
+    if (duplicate) {
+      toast.error(`Ya existe una dependencia llamada "${duplicate.name}"`);
+      return;
+    }
     try {
       if (editing) {
         const { error } = await supabase
           .from("dependencies")
-          .update({ name: form.name, description: form.description, color: form.color })
+          .update({ name: trimmedName, description: form.description, color: form.color })
           .eq("id", editing.id);
         if (error) throw error;
         toast.success("Dependencia actualizada");
       } else {
         const { error } = await supabase
           .from("dependencies")
-          .insert({ name: form.name, description: form.description, color: form.color });
+          .insert({ name: trimmedName, description: form.description, color: form.color });
         if (error) throw error;
         toast.success("Dependencia creada");
       }
@@ -63,7 +75,7 @@ export function DependencyManagement() {
 
   const handleEdit = (dep) => {
     setEditing(dep);
-    setForm({ name: dep.name, description: dep.description || "", color: dep.color || "#39a900" });
+    setForm({ name: dep.name.trim(), description: dep.description || "", color: dep.color || "#39a900" });
     setShowForm(true);
   };
 
@@ -162,6 +174,11 @@ export function DependencyManagement() {
                   placeholder="Ej: Psicología"
                   required
                 />
+                {form.name.trim() && dependencies.some(
+                  (d) => d.name.toLowerCase() === form.name.trim().toLowerCase() && d.id !== editing?.id
+                ) && (
+                  <small style={{ color: "#ef4444" }}>Ya existe una dependencia con ese nombre</small>
+                )}
               </div>
 
               <div className="field">

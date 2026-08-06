@@ -1,21 +1,40 @@
 import { supabase } from "../../../lib/supabase";
+import { withNetworkRetry } from "../../../lib/dbRetry";
 
 export class DashboardRepository {
   static async getKPIs(dateRange) {
     const [total, completed, pending, cancelled, noShow, avgWait] = await Promise.all([
-      supabase.from("appointments").select("id", { count: "exact", head: true })
-        .gte("scheduled_date", dateRange.from).lte("scheduled_date", dateRange.to),
-      supabase.from("appointments").select("id", { count: "exact", head: true })
-        .eq("status", "completed").gte("scheduled_date", dateRange.from).lte("scheduled_date", dateRange.to),
-      supabase.from("appointments").select("id", { count: "exact", head: true })
-        .eq("status", "pending").gte("scheduled_date", dateRange.from).lte("scheduled_date", dateRange.to),
-      supabase.from("appointments").select("id", { count: "exact", head: true })
-        .eq("status", "cancelled").gte("scheduled_date", dateRange.from).lte("scheduled_date", dateRange.to),
-      supabase.from("appointments").select("id", { count: "exact", head: true })
-        .eq("status", "no_show").gte("scheduled_date", dateRange.from).lte("scheduled_date", dateRange.to),
-      supabase.from("appointments").select("scheduled_date, created_at")
-        .in("status", ["completed", "confirmed"])
-        .gte("scheduled_date", dateRange.from).lte("scheduled_date", dateRange.to),
+      withNetworkRetry(
+        () => supabase.from("appointments").select("id", { count: "exact", head: true })
+          .gte("scheduled_date", dateRange.from).lte("scheduled_date", dateRange.to),
+        { label: "contar citas totales" }
+      ),
+      withNetworkRetry(
+        () => supabase.from("appointments").select("id", { count: "exact", head: true })
+          .eq("status", "completed").gte("scheduled_date", dateRange.from).lte("scheduled_date", dateRange.to),
+        { label: "contar citas completadas" }
+      ),
+      withNetworkRetry(
+        () => supabase.from("appointments").select("id", { count: "exact", head: true })
+          .eq("status", "pending").gte("scheduled_date", dateRange.from).lte("scheduled_date", dateRange.to),
+        { label: "contar citas pendientes" }
+      ),
+      withNetworkRetry(
+        () => supabase.from("appointments").select("id", { count: "exact", head: true })
+          .eq("status", "cancelled").gte("scheduled_date", dateRange.from).lte("scheduled_date", dateRange.to),
+        { label: "contar citas canceladas" }
+      ),
+      withNetworkRetry(
+        () => supabase.from("appointments").select("id", { count: "exact", head: true })
+          .eq("status", "no_show").gte("scheduled_date", dateRange.from).lte("scheduled_date", dateRange.to),
+        { label: "contar no_show" }
+      ),
+      withNetworkRetry(
+        () => supabase.from("appointments").select("scheduled_date, created_at")
+          .in("status", ["completed", "confirmed"])
+          .gte("scheduled_date", dateRange.from).lte("scheduled_date", dateRange.to),
+        { label: "calcular tiempo promedio espera" }
+      ),
     ]);
 
     let avgWaitDays = 0;
@@ -38,11 +57,14 @@ export class DashboardRepository {
   }
 
   static async getAppointmentsByDependency(dateRange) {
-    const { data, error } = await supabase
-      .from("appointments")
-      .select("dependency_id, dependencies(name, color), status")
-      .gte("scheduled_date", dateRange.from)
-      .lte("scheduled_date", dateRange.to);
+    const { data, error } = await withNetworkRetry(
+      () => supabase
+        .from("appointments")
+        .select("dependency_id, dependencies(name, color), status")
+        .gte("scheduled_date", dateRange.from)
+        .lte("scheduled_date", dateRange.to),
+      { label: "cargar citas por dependencia" }
+    );
 
     if (error) throw error;
 
@@ -65,12 +87,15 @@ export class DashboardRepository {
   }
 
   static async getMonthlyTrends(year) {
-    const { data, error } = await supabase
-      .from("appointments")
-      .select("scheduled_date, status")
-      .gte("scheduled_date", `${year}-01-01`)
-      .lte("scheduled_date", `${year}-12-31`)
-      .order("scheduled_date");
+    const { data, error } = await withNetworkRetry(
+      () => supabase
+        .from("appointments")
+        .select("scheduled_date, status")
+        .gte("scheduled_date", `${year}-01-01`)
+        .lte("scheduled_date", `${year}-12-31`)
+        .order("scheduled_date"),
+      { label: "cargar tendencias mensuales" }
+    );
 
     if (error) throw error;
 
@@ -92,12 +117,15 @@ export class DashboardRepository {
   }
 
   static async getTopProfessionals(dateRange) {
-    const { data, error } = await supabase
-      .from("appointments")
-      .select("professional_id, professional:profiles!appointments_professional_id_fkey(full_name), status")
-      .not("professional_id", "is", null)
-      .gte("scheduled_date", dateRange.from)
-      .lte("scheduled_date", dateRange.to);
+    const { data, error } = await withNetworkRetry(
+      () => supabase
+        .from("appointments")
+        .select("professional_id, professional:profiles!appointments_professional_id_fkey(full_name), status")
+        .not("professional_id", "is", null)
+        .gte("scheduled_date", dateRange.from)
+        .lte("scheduled_date", dateRange.to),
+      { label: "cargar top profesionales" }
+    );
 
     if (error) throw error;
 
@@ -121,17 +149,20 @@ export class DashboardRepository {
   }
 
   static async getRawDataForExport(dateRange) {
-    const { data, error } = await supabase
-      .from("appointments")
-      .select(`
-        *,
-        dependencies(name),
-        aprendiz:profiles!appointments_user_id_fkey(full_name, document_number),
-        professional:profiles!appointments_professional_id_fkey(full_name)
-      `)
-      .gte("scheduled_date", dateRange.from)
-      .lte("scheduled_date", dateRange.to)
-      .order("created_at", { ascending: false });
+    const { data, error } = await withNetworkRetry(
+      () => supabase
+        .from("appointments")
+        .select(`
+          *,
+          dependencies(name),
+          aprendiz:profiles!appointments_user_id_fkey(full_name, document_number),
+          professional:profiles!appointments_professional_id_fkey(full_name)
+        `)
+        .gte("scheduled_date", dateRange.from)
+        .lte("scheduled_date", dateRange.to)
+        .order("created_at", { ascending: false }),
+      { label: "cargar datos para exportar" }
+    );
 
     if (error) throw new Error(`Error export: ${error.message}`);
     return data;
