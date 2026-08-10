@@ -50,14 +50,80 @@ export function Sidebar() {
   const { user, profile, signOut, isAdmin, isCoordination, isProfessional, isAprendiz } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
+  const [isSwiping, setIsSwiping] = useState(false);
   const location = useLocation();
   const sidebarRef = useRef(null);
   const closeRef = useRef(null);
+  const touchStartX = useRef(0);
+  const touchCurrentX = useRef(0);
+  const isDragging = useRef(false);
 
-  const handleOpen = useCallback(() => setOpen(true), []);
-  const handleClose = useCallback(() => setOpen(false), []);
+  const handleOpen = useCallback(() => {
+    setOpen(true);
+    setIsSwiping(false);
+  }, []);
+
+  const handleClose = useCallback(() => {
+    setIsSwiping(true);
+    setOpen(false);
+    setTimeout(() => setIsSwiping(false), 300);
+  }, []);
+
   const handleToggleTheme = useCallback(() => toggleTheme(), [toggleTheme]);
   const handleSignOut = useCallback(() => signOut(), [signOut]);
+
+  // Gestos táctiles para cerrar el sidebar con swipe izquierda
+  useEffect(() => {
+    const sidebar = sidebarRef.current;
+    if (!sidebar) return;
+
+    const handleTouchStart = (e) => {
+      if (!open) return;
+      touchStartX.current = e.touches[0].clientX;
+      isDragging.current = false;
+    };
+
+    const handleTouchMove = (e) => {
+      if (!open) return;
+      touchCurrentX.current = e.touches[0].clientX;
+      const diffX = touchStartX.current - touchCurrentX.current;
+
+      // Solo permitir swipe hacia la izquierda para cerrar
+      if (diffX > 10) {
+        isDragging.current = true;
+        const translateX = Math.min(0, -diffX);
+        sidebar.style.transform = `translateX(${translateX}px)`;
+        sidebar.style.transition = 'none';
+      }
+    };
+
+    const handleTouchEnd = () => {
+      if (!open || !isDragging.current) return;
+
+      const diffX = touchStartX.current - touchCurrentX.current;
+      sidebar.style.transition = '';
+
+      // Si el swipe es suficientemente largo, cerrar el sidebar
+      if (diffX > 80) {
+        handleClose();
+      } else {
+        // Si no, restaurar la posición
+        sidebar.style.transform = 'translateX(0)';
+      }
+
+      isDragging.current = false;
+    };
+
+    sidebar.addEventListener('touchstart', handleTouchStart, { passive: true });
+    sidebar.addEventListener('touchmove', handleTouchMove, { passive: true });
+    sidebar.addEventListener('touchend', handleTouchEnd, { passive: true });
+
+    return () => {
+      sidebar.removeEventListener('touchstart', handleTouchStart);
+      sidebar.removeEventListener('touchmove', handleTouchMove);
+      sidebar.removeEventListener('touchend', handleTouchEnd);
+    };
+  }, [open, handleClose]);
 
   useEffect(() => {
     setOpen(false);
@@ -76,15 +142,28 @@ export function Sidebar() {
       closeRef.current.focus();
     }
   }, [open]);
-
   useEffect(() => {
     if (open) {
-      document.body.style.overflow = "hidden";
+      const scrollY = window.scrollY;
+      document.body.style.position = 'fixed';
+      document.body.style.top = `-${scrollY}px`;
+      document.body.style.width = '100%';
+      document.body.style.overflow = 'hidden';
     } else {
-      document.body.style.overflow = "";
+      const scrollY = document.body.style.top;
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.width = '';
+      document.body.style.overflow = '';
+      if (scrollY) {
+        window.scrollTo(0, parseInt(scrollY || '0') * -1);
+      }
     }
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.width = '';
+      document.body.style.overflow = '';
     };
   }, [open]);
 
@@ -182,10 +261,11 @@ export function Sidebar() {
 
       <aside
         ref={sidebarRef}
-        className={`sidebar ${open ? "open" : ""}`}
+        className={`sidebar ${open ? "open" : ""} ${isSwiping ? "swiping" : ""}`}
         id="sidebar-navigation"
         role="navigation"
         aria-label="Menú principal"
+        aria-hidden={!open}
       >
         <div className="sidebar-brand">
           <img src="/logoSena.png" alt="SENA" className="sidebar-logo" aria-hidden="true" />
@@ -195,6 +275,7 @@ export function Sidebar() {
             className="sidebar-close"
             onClick={handleClose}
             aria-label="Cerrar menú"
+            tabIndex={open ? 0 : -1}
           >
             <X size={20} aria-hidden="true" />
           </button>
