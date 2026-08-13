@@ -22,21 +22,28 @@ if (!PROJECT_REF) {
   throw new Error("Falta la variable de entorno VITE_SUPABASE_PROJECT_REF");
 }
 
-export const supabase = createClient(supabaseUrl, supabaseKey, {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true,
-    // Usar flow PKCE para evitar conflictos de bloqueo
-    flowType: "pkce",
-    storageKey: `sb-${PROJECT_REF}-auth-token`,
-  },
-  global: {
-    headers: {
-      "x-app-name": "gestion-citas",
+// Singleton: almacenar en globalThis para sobrevivir a HMR de Vite
+// Sin esto, cada hot-reload crea un nuevo cliente que roba el navigator lock
+const globalKey = "__supabase_client__";
+
+if (!globalThis[globalKey]) {
+  globalThis[globalKey] = createClient(supabaseUrl, supabaseKey, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+      flowType: "pkce",
+      storageKey: `sb-${PROJECT_REF}-auth-token`,
     },
-  },
-});
+    global: {
+      headers: {
+        "x-app-name": "gestion-citas",
+      },
+    },
+  });
+}
+
+export const supabase = globalThis[globalKey];
 
 /**
  * Limpia cualquier sesión huérfana del storage.

@@ -384,6 +384,11 @@ CREATE TRIGGER on_request_status_change
 -- ============================================================
 -- 9. RPC: Dashboard KPIs
 -- ============================================================
+-- NOTA: Esta función es sobrescrita por la versión mejorada en
+-- 20260609000002_fix_missing_rpc_functions.sql que agrega
+-- cancelled_appointments y no_show_rate. Se mantiene aquí
+-- por compatibilidad con migraciones existentes.
+-- ============================================================
 
 CREATE OR REPLACE FUNCTION get_dashboard_kpis(
   start_date DATE DEFAULT NULL,
@@ -392,29 +397,40 @@ CREATE OR REPLACE FUNCTION get_dashboard_kpis(
 RETURNS TABLE (
   total_appointments BIGINT,
   completed_appointments BIGINT,
-  avg_wait_days NUMERIC,
-  no_show_count BIGINT,
   pending_appointments BIGINT,
-  total_activities BIGINT,
-  total_enrollments BIGINT
+  cancelled_appointments BIGINT,
+  avg_wait_days NUMERIC,
+  no_show_rate NUMERIC
 ) AS $$
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
   RETURN QUERY
   SELECT
-    COUNT(*)::BIGINT AS total_appointments,
-    COUNT(*) FILTER (WHERE status = 'completed')::BIGINT AS completed_appointments,
-    ROUND(AVG(
-      CASE WHEN status IN ('completed', 'confirmed')
-        THEN (scheduled_date - created_at::date)
-        ELSE NULL END
-    ), 1) AS avg_wait_days,
-    COUNT(*) FILTER (WHERE status = 'no_show')::BIGINT AS no_show_count,
-    COUNT(*) FILTER (WHERE status = 'pending')::BIGINT AS pending_appointments,
-    (SELECT COUNT(*) FROM activities WHERE status = 'active')::BIGINT AS total_activities,
-    (SELECT COUNT(*) FROM activity_enrollments WHERE status = 'enrolled')::BIGINT AS total_enrollments
-  FROM appointments
-  WHERE (start_date IS NULL OR scheduled_date >= start_date)
-    AND (end_date IS NULL OR scheduled_date <= end_date);
+    (SELECT COUNT(*) FROM appointments
+     WHERE (start_date IS NULL OR scheduled_date >= start_date)
+       AND (end_date IS NULL OR scheduled_date <= end_date))::BIGINT,
+    (SELECT COUNT(*) FROM appointments WHERE status = 'completed'
+     AND (start_date IS NULL OR scheduled_date >= start_date)
+       AND (end_date IS NULL OR scheduled_date <= end_date))::BIGINT,
+    (SELECT COUNT(*) FROM appointments WHERE status = 'pending'
+     AND (start_date IS NULL OR scheduled_date >= start_date)
+       AND (end_date IS NULL OR scheduled_date <= end_date))::BIGINT,
+    (SELECT COUNT(*) FROM appointments WHERE status = 'cancelled'
+     AND (start_date IS NULL OR scheduled_date >= start_date)
+       AND (end_date IS NULL OR scheduled_date <= end_date))::BIGINT,
+    (SELECT ROUND(AVG(scheduled_date - created_at::date), 1) FROM appointments
+     WHERE status IN ('completed','confirmed')
+       AND (start_date IS NULL OR scheduled_date >= start_date)
+       AND (end_date IS NULL OR scheduled_date <= end_date))::NUMERIC,
+    (SELECT CASE WHEN COUNT(*) > 0
+       THEN ROUND((COUNT(*) FILTER (WHERE status = 'no_show')::NUMERIC / COUNT(*)::NUMERIC) * 100, 1)
+       ELSE 0 END
+     FROM appointments
+     WHERE (start_date IS NULL OR scheduled_date >= start_date)
+       AND (end_date IS NULL OR scheduled_date <= end_date))::NUMERIC;
 END;
 $$ LANGUAGE plpgsql;
 
@@ -429,6 +445,10 @@ RETURNS TABLE (
   completed BIGINT
 ) AS $$
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
   IF year_param IS NULL THEN
     year_param := EXTRACT(YEAR FROM CURRENT_DATE)::INTEGER;
   END IF;
@@ -459,6 +479,10 @@ RETURNS TABLE (
   color TEXT
 ) AS $$
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
   RETURN QUERY
   SELECT
     d.name AS dependency_name,
@@ -491,6 +515,10 @@ RETURNS TABLE (
   efficiency NUMERIC
 ) AS $$
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
   RETURN QUERY
   SELECT
     p.id AS professional_id,
@@ -534,6 +562,14 @@ RETURNS TABLE (
   created_at TIMESTAMPTZ
 ) AS $$
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
+  IF p_user_id != auth.uid() THEN
+    RAISE EXCEPTION 'No tiene permiso para ver notificaciones de otro usuario';
+  END IF;
+
   RETURN QUERY
   SELECT
     n.id,
@@ -558,6 +594,14 @@ $$ LANGUAGE plpgsql;
 CREATE OR REPLACE FUNCTION count_unread_notifications(p_user_id UUID)
 RETURNS BIGINT AS $$
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
+  IF p_user_id != auth.uid() THEN
+    RAISE EXCEPTION 'No tiene permiso para contar notificaciones de otro usuario';
+  END IF;
+
   RETURN (SELECT COUNT(*) FROM notifications WHERE user_id = p_user_id AND is_read = false);
 END;
 $$ LANGUAGE plpgsql;
@@ -569,7 +613,11 @@ $$ LANGUAGE plpgsql;
 CREATE OR REPLACE FUNCTION mark_notification_read(p_notification_id UUID)
 RETURNS VOID AS $$
 BEGIN
-  UPDATE notifications SET is_read = true WHERE id = p_notification_id;
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
+  UPDATE notifications SET is_read = true WHERE id = p_notification_id AND user_id = auth.uid();
 END;
 $$ LANGUAGE plpgsql;
 
@@ -580,6 +628,14 @@ $$ LANGUAGE plpgsql;
 CREATE OR REPLACE FUNCTION mark_all_notifications_read(p_user_id UUID)
 RETURNS VOID AS $$
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
+  IF p_user_id != auth.uid() THEN
+    RAISE EXCEPTION 'No tiene permiso para marcar todas las notificaciones de otro usuario';
+  END IF;
+
   UPDATE notifications SET is_read = true WHERE user_id = p_user_id AND is_read = false;
 END;
 $$ LANGUAGE plpgsql;
@@ -596,6 +652,14 @@ RETURNS TABLE (
   critical_novelties BIGINT
 ) AS $$
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
+  IF p_user_id != auth.uid() THEN
+    RAISE EXCEPTION 'No tiene permiso para ver estadísticas de otro instructor';
+  END IF;
+
   RETURN QUERY
   SELECT
     (SELECT COUNT(*) FROM novelties WHERE instructor_id = p_user_id)::BIGINT,
@@ -626,6 +690,10 @@ RETURNS TABLE (
   pending_appointments BIGINT
 ) AS $$
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
   RETURN QUERY
   SELECT
     p.id,

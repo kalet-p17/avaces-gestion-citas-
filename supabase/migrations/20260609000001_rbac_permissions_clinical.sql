@@ -175,6 +175,14 @@ ON CONFLICT DO NOTHING;
 CREATE OR REPLACE FUNCTION get_user_permissions(p_user_id UUID)
 RETURNS TABLE (permission_code TEXT) AS $$
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
+  IF p_user_id != auth.uid() THEN
+    RAISE EXCEPTION 'No tiene permiso para ver permisos de otro usuario';
+  END IF;
+
   RETURN QUERY
   SELECT DISTINCT p.code
   FROM permissions p
@@ -195,6 +203,10 @@ DECLARE
   role_perms JSONB;
   user_role_name TEXT;
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
   -- Obtener el nombre del rol del usuario
   SELECT r.name INTO user_role_name
   FROM profiles pr
@@ -237,6 +249,14 @@ RETURNS TABLE (
   total_novelties BIGINT
 ) AS $$
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
+  IF p_user_id != auth.uid() THEN
+    RAISE EXCEPTION 'No tiene permiso para ver el dashboard de otro usuario';
+  END IF;
+
   RETURN QUERY
   SELECT
     (SELECT COUNT(*) FROM appointments WHERE user_id = p_user_id)::BIGINT,
@@ -268,6 +288,14 @@ RETURNS TABLE (
   upcoming_appointments JSONB
 ) AS $$
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
+  IF p_user_id != auth.uid() THEN
+    RAISE EXCEPTION 'No tiene permiso para ver el dashboard profesional de otro usuario';
+  END IF;
+
   RETURN QUERY
   SELECT
     (SELECT COUNT(*) FROM appointments WHERE professional_id = p_user_id AND scheduled_date = CURRENT_DATE)::BIGINT,
@@ -312,6 +340,10 @@ RETURNS TABLE (
   critical_novelties BIGINT
 ) AS $$
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
   RETURN QUERY
   SELECT
     (SELECT COUNT(*) FROM profiles)::BIGINT,
@@ -330,10 +362,25 @@ $$ LANGUAGE plpgsql;
 -- ============================================================
 -- 10. RPC: Recordatorios de citas (para cron job)
 -- ============================================================
+-- NOTA: Esta función fue superseded por la versión mejorada en
+-- 20260706000000_reminders_system.sql (24h + 2h + 30min).
+-- Si se ejecutan ambas migraciones, la segunda sobreescribe esta
+-- con CREATE OR REPLACE. Se mantiene aquí por compatibilidad
+-- con migraciones existentes que puedan haber parado antes de
+-- la migración de reminders.
+-- ============================================================
 
 CREATE OR REPLACE FUNCTION send_appointment_reminders()
 RETURNS void AS $$
+DECLARE
+  _auth_role TEXT;
 BEGIN
+  -- Permitir ejecuci n con service_role (trabajo de cron) o usuario autenticado
+  _auth_role := auth.role();
+  IF _auth_role != 'service_role' AND auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado ni servicio de cron';
+  END IF;
+
   INSERT INTO notifications (user_id, title, message, notification_type, link)
   SELECT
     a.user_id,

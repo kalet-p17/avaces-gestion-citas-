@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo, useCallback, memo } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback, memo, startTransition } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../../providers/useAuth";
 import { useTheme } from "../../providers/ThemeProvider";
@@ -108,7 +108,7 @@ export function Sidebar() {
         handleClose();
       } else {
         // Si no, restaurar la posición
-        sidebar.style.transform = 'translateX(0)';
+        sidebar.style.transform = '';
       }
 
       isDragging.current = false;
@@ -125,8 +125,18 @@ export function Sidebar() {
     };
   }, [open, handleClose]);
 
+  // Limpiar estilos inline del sidebar cuando se cierra
   useEffect(() => {
-    setOpen(false);
+    const sidebar = sidebarRef.current;
+    if (!sidebar) return;
+    if (!open) {
+      sidebar.style.transform = '';
+      sidebar.style.transition = '';
+    }
+  }, [open]);
+
+  useEffect(() => {
+    startTransition(() => setOpen(false));
   }, [location.pathname]);
 
   useEffect(() => {

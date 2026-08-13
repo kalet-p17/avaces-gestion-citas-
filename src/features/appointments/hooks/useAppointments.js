@@ -42,68 +42,91 @@ export function useAppointments() {
   const [status, setStatus] = useState(STATUS.IDLE);
   const [error, setError] = useState(null);
   const { user, profile, isAprendiz } = useAuth();
+  const channelRef = useRef(null);
 
   // Subscribe to realtime changes on appointments
   useEffect(() => {
     if (!user?.id) return;
 
-    let channel;
+    let cancelled = false;
 
-    try {
-      const roleFilters = isAprendiz()
-        ? { user_id: { eq: user.id } }
-        : { dependency_id: { eq: profile?.dependency_id } };
+    const setupChannel = async () => {
+      // Remove previous channel fully before creating new one
+      if (channelRef.current) {
+        try {
+          await supabase.removeChannel(channelRef.current);
+        } catch (err) {
+          console.warn("Error removing old channel:", err.message);
+        }
+        channelRef.current = null;
+      }
 
-      channel = supabase
-        .channel(`appointments:userId=eq.${user.id}`)
-        .on(
-          "postgres_changes",
-          {
-            event: "*",
-            schema: "public",
-            table: "appointments",
-            filter: isAprendiz()
-              ? `user_id=eq.${user.id}`
-              : `dependency_id=eq.${profile?.dependency_id}`,
-          },
-          (payload) => {
-            const newApt = payload.new;
-            const oldApt = payload.old;
+      if (cancelled) return;
 
-            setAppointments((prev) => {
-              switch (payload.eventType) {
-                case "INSERT":
-                  return [...prev, newApt];
-                case "UPDATE":
-                  return prev.map((apt) =>
-                    apt.id === newApt.id ? { ...apt, ...newApt } : apt,
-                  );
-                case "DELETE":
-                  return prev.filter((apt) => apt.id !== oldApt.id);
-                default:
-                  return prev;
-              }
-            });
-          },
-        )
-        .subscribe((status) => {
-          if (status === "SUBSCRIBED") {
-            console.log("Conectado a cambios en tiempo real de citas");
-          } else if (status === "CHANNEL_ERROR") {
-            console.warn("Realtime no disponible para citas - usando refetch manual");
-          }
-        });
-    } catch (err) {
-      console.warn("Error configurando realtime para citas:", err.message);
-    }
+      try {
+        const filter = isAprendiz()
+          ? `user_id=eq.${user.id}`
+          : `dependency_id=eq.${profile?.dependency_id}`;
+
+        const channel = supabase
+          .channel(`appointments:user-${user.id}`)
+          .on(
+            "postgres_changes",
+            {
+              event: "*",
+              schema: "public",
+              table: "appointments",
+              filter,
+            },
+            (payload) => {
+              const newApt = payload.new;
+              const oldApt = payload.old;
+
+              setAppointments((prev) => {
+                switch (payload.eventType) {
+                  case "INSERT":
+                    return [...prev, newApt];
+                  case "UPDATE":
+                    return prev.map((apt) =>
+                      apt.id === newApt.id ? { ...apt, ...newApt } : apt,
+                    );
+                  case "DELETE":
+                    return prev.filter((apt) => apt.id !== oldApt.id);
+                  default:
+                    return prev;
+                }
+              });
+            },
+          )
+          .subscribe((status) => {
+            if (status === "SUBSCRIBED") {
+              console.log("Conectado a cambios en tiempo real de citas");
+            } else if (status === "CHANNEL_ERROR") {
+              console.warn("Realtime no disponible para citas - usando refetch manual");
+            }
+          });
+
+        if (!cancelled) {
+          channelRef.current = channel;
+        } else {
+          await supabase.removeChannel(channel);
+        }
+      } catch (err) {
+        console.warn("Error configurando realtime para citas:", err.message);
+      }
+    };
+
+    setupChannel();
 
     return () => {
-      if (channel) {
+      cancelled = true;
+      if (channelRef.current) {
         try {
-          supabase.removeChannel(channel);
+          supabase.removeChannel(channelRef.current);
         } catch (err) {
           console.warn("Error limpiando canal de realtime:", err.message);
         }
+        channelRef.current = null;
       }
     };
   }, [user?.id, profile?.dependency_id, isAprendiz]);

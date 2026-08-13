@@ -7,6 +7,14 @@
 CREATE OR REPLACE FUNCTION get_user_permissions(p_user_id UUID)
 RETURNS TABLE (permission_code TEXT) AS $$
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
+  IF p_user_id != auth.uid() THEN
+    RAISE EXCEPTION 'No tiene permiso para ver permisos de otro usuario';
+  END IF;
+
   RETURN QUERY
   SELECT DISTINCT p.code
   FROM permissions p
@@ -31,6 +39,14 @@ RETURNS TABLE (
   created_at TIMESTAMPTZ
 ) AS $$
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
+  IF p_user_id != auth.uid() THEN
+    RAISE EXCEPTION 'No tiene permiso para ver notificaciones de otro usuario';
+  END IF;
+
   RETURN QUERY
   SELECT
     n.id,
@@ -52,6 +68,14 @@ $$ LANGUAGE plpgsql;
 CREATE OR REPLACE FUNCTION count_unread_notifications(p_user_id UUID)
 RETURNS BIGINT AS $$
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
+  IF p_user_id != auth.uid() THEN
+    RAISE EXCEPTION 'No tiene permiso para contar notificaciones de otro usuario';
+  END IF;
+
   RETURN (SELECT COUNT(*) FROM notifications WHERE user_id = p_user_id AND is_read = false);
 END;
 $$ LANGUAGE plpgsql;
@@ -60,7 +84,11 @@ $$ LANGUAGE plpgsql;
 CREATE OR REPLACE FUNCTION mark_notification_read(p_notification_id UUID)
 RETURNS VOID AS $$
 BEGIN
-  UPDATE notifications SET is_read = true WHERE id = p_notification_id;
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
+  UPDATE notifications SET is_read = true WHERE id = p_notification_id AND user_id = auth.uid();
 END;
 $$ LANGUAGE plpgsql;
 
@@ -68,6 +96,14 @@ $$ LANGUAGE plpgsql;
 CREATE OR REPLACE FUNCTION mark_all_notifications_read(p_user_id UUID)
 RETURNS VOID AS $$
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
+  IF p_user_id != auth.uid() THEN
+    RAISE EXCEPTION 'No tiene permiso para marcar todas las notificaciones de otro usuario';
+  END IF;
+
   UPDATE notifications SET is_read = true WHERE user_id = p_user_id AND is_read = false;
 END;
 $$ LANGUAGE plpgsql;
@@ -79,6 +115,10 @@ DECLARE
   has_perm BOOLEAN;
   user_role_name TEXT;
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
   SELECT r.name INTO user_role_name
   FROM profiles pr
   JOIN roles r ON r.id = pr.role_id
@@ -115,6 +155,10 @@ RETURNS TABLE (
   dependency_name TEXT
 ) AS $$
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
   RETURN QUERY
   SELECT pr.id, pr.full_name, pr.document_number,
          pr.email, r.name, d.name
@@ -141,6 +185,14 @@ RETURNS TABLE (
   critical_novelties BIGINT
 ) AS $$
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
+  IF p_user_id != auth.uid() THEN
+    RAISE EXCEPTION 'No tiene permiso para ver estadísticas de otro instructor';
+  END IF;
+
   RETURN QUERY
   SELECT
     (SELECT COUNT(*) FROM novelties WHERE instructor_id = p_user_id)::BIGINT,
@@ -161,6 +213,14 @@ RETURNS TABLE (
   unread_notifications BIGINT
 ) AS $$
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
+  IF p_user_id != auth.uid() THEN
+    RAISE EXCEPTION 'No tiene permiso para ver el dashboard de otro usuario';
+  END IF;
+
   RETURN QUERY
   SELECT
     (SELECT COUNT(*) FROM appointments WHERE user_id = p_user_id)::BIGINT,
@@ -179,9 +239,20 @@ RETURNS TABLE (
   pending_appointments BIGINT,
   completed_today BIGINT,
   weekly_appointments BIGINT,
-  total_patients BIGINT
+  total_patients BIGINT,
+  avg_wait_days NUMERIC,
+  no_show_rate NUMERIC,
+  upcoming_appointments JSONB
 ) AS $$
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
+  IF p_user_id != auth.uid() THEN
+    RAISE EXCEPTION 'No tiene permiso para ver el dashboard profesional de otro usuario';
+  END IF;
+
   RETURN QUERY
   SELECT
     (SELECT COUNT(*) FROM appointments WHERE professional_id = p_user_id AND scheduled_date = CURRENT_DATE)::BIGINT,
@@ -203,6 +274,10 @@ RETURNS TABLE (
   appointments_this_month BIGINT
 ) AS $$
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
   RETURN QUERY
   SELECT
     (SELECT COUNT(*) FROM profiles)::BIGINT,
@@ -228,6 +303,10 @@ RETURNS TABLE (
   no_show_rate NUMERIC
 ) AS $$
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
   RETURN QUERY
   SELECT
     (SELECT COUNT(*) FROM appointments
@@ -266,6 +345,10 @@ RETURNS TABLE (
 DECLARE
   yr INTEGER := COALESCE(year_param, EXTRACT(YEAR FROM CURRENT_DATE));
 BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'No autenticado';
+  END IF;
+
   RETURN QUERY
   SELECT
     to_char(d, 'Mon') AS month_name,

@@ -8,7 +8,7 @@ test("debug login response bodies", async ({ page }) => {
       try {
         const body = await resp.text();
         bodies.push(`[${resp.status()}] ${url}\n${body.slice(0, 1200)}`);
-      } catch {}
+      } catch { /* response body not available */ }
     }
   });
 

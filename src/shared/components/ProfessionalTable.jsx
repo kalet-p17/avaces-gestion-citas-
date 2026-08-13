@@ -17,15 +17,15 @@ export function ProfessionalTable({ data }) {
         <tbody>
           {data.map((prof, index) => {
             const efficiency =
-              prof.total_count > 0
-                ? Math.round((prof.completed_count / prof.total_count) * 100)
+              prof.total > 0
+                ? Math.round((prof.completed / prof.total) * 100)
                 : 0;
                       return (
-              <tr key={prof.professional_id}>
+              <tr key={prof.id ?? index}>
                 <td>{index + 1}</td>
-                <td>{prof.full_name}</td>
-                <td>{prof.total_count}</td>
-                <td>{prof.completed_count}</td>
+                <td>{prof.name}</td>
+                <td>{prof.total}</td>
+                <td>{prof.completed}</td>
 
                 <td>
                   <div className="efficiency-bar">

@@ -51,11 +51,11 @@ export default function CoordinationDashboard() {
 
   const handleExport = (format_type) => {
     const exportData = professionals?.map((p) => ({
-      Nombre: p.full_name,
+      Nombre: p.name,
       Dependencia: p.dependency_name,
-      Completadas: p.completed_count,
-      Total: p.total_count,
-      Eficiencia: `${p.efficiency}%`,
+      Completadas: p.completed,
+      Total: p.total,
+      Eficiencia: `${p.total > 0 ? Math.round((p.completed / p.total) * 100) : 0}%`,
     })) || [];
 
     switch (format_type) {

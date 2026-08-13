@@ -2,27 +2,46 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { supabase } from "../lib/supabase";
 import { AuthContext } from "./AuthContext";
 
+/**
+ * MAP: Permisos del rol JSONB -> Permisos de ruta
+ * MANTENIMIENTO: Cuando se añade un nuevo permiso en la BD,
+ * actualizar este mapa y las rutas ProtectedRoute.
+ */
 const PERMISSION_MAP = {
+  /** Ver sus propias citas (aprendiz) */
   view_own_appointments: "appointments.view_own",
+  /** Crear citas (aprendiz) */
   create_appointments: "appointments.create",
+  /** Cancelar sus propias citas (aprendiz) */
   cancel_own_appointments: "appointments.cancel_own",
+  /** Inscribirse en actividades (aprendiz) */
   enroll_activities: "activities.enroll",
+  /** Ver citas de la dependencia (profesional/coord) */
   view_appointments: "appointments.view_dependency",
+  /** Gestionar citas (confirmar, completar, cancelar) */
   manage_appointments: "appointments.manage",
+  /** Crear novedades (profesional/coord/admin) */
   create_novelties: "novelties.create",
+  /** Ver todos los reportes (coord/admin) */
   view_reports: "reports.view_all",
+  /** Gestionar actividades (coord/admin) */
   manage_activities: "activities.manage",
+  /** Aprobar solicitudes (coord) */
   approve_requests: "appointments.manage",
+  /** Ver todas las citas (admin) */
   view_all_appointments: "appointments.view_all",
 };
 
-// Limpiar tokens huérfanos de Supabase del localStorage
+/**
+ * LIMPIAR TOKENS CORRUPTOS DEL localStorage
+ * Supabase se encarga del refresh automáticamente; solo limpiamos tokens realmente inválidos.
+ * 
+ * Patrón: eliminamos en lugar de acumular keys para remover (mejor performance, sin race conditions).
+ */
 function cleanStaleAuth() {
   const keys = Object.keys(localStorage);
-  const staleKeys = [];
 
   for (const key of keys) {
-    // Buscar TODAS las keys de Supabase (sb-...-auth-token y supabase.auth.token)
     const isSupabaseAuth =
       (key.startsWith("sb-") && key.endsWith("-auth-token")) ||
       key === "supabase.auth.token";
@@ -31,69 +50,47 @@ function cleanStaleAuth() {
 
     try {
       const raw = localStorage.getItem(key);
-      if (!raw) {
-        staleKeys.push(key);
-        continue;
-      }
+      if (!raw) continue; // sin datos: saltar, no abortar el loop
 
       let parsed;
       try {
         parsed = JSON.parse(raw);
       } catch {
-        staleKeys.push(key);
+        // Token JSON corrupto: eliminar inmediatamente
+        localStorage.removeItem(key);
         continue;
       }
 
-      // Token corrupto: sin access_token
+      // Token sin access_token: token inválido, remover
       if (!parsed.access_token) {
-        staleKeys.push(key);
+        localStorage.removeItem(key);
         continue;
       }
 
-      // Token expirado (margen de 60s para refresh)
+      // Token expirado hace más de 1 hora (margen generoso para refresh automático)
+      // NO eliminar tokens que están por expirar - Supabase los refresca proactivamente
       const expiresAt = parsed.expires_at;
-      if (expiresAt && expiresAt * 1000 < Date.now() - 60_000) {
-        staleKeys.push(key);
+      if (expiresAt && expiresAt * 1000 < Date.now() - 3600_000) {
+        localStorage.removeItem(key);
         continue;
-      }
-
-      // Token muy viejo (más de 7 días sin refresh)
-      if (parsed.expires_at) {
-        const age = Date.now() - parsed.expires_at * 1000;
-        if (age > 7 * 24 * 60 * 60 * 1000) {
-          staleKeys.push(key);
-        }
       }
     } catch {
-      staleKeys.push(key);
-    }
-  }
-
-  staleKeys.forEach((k) => {
-    try {
-      localStorage.removeItem(k);
-    } catch (err) {
-      console.warn("AuthProvider: No se pudo remover key de localStorage:", k, err.message);
-    }
-  });
-
-  // También limpiar keys PKCE/verifier huérfanas
-  for (const key of keys) {
-    if (
-      key.startsWith("sb-") &&
-      (key.endsWith("-auth-pkce-code-verifier") ||
-        key.endsWith("-auth-code-verifier"))
-    ) {
-      try {
-        localStorage.removeItem(key);
-      } catch (err) {
-        console.warn("AuthProvider: No se pudo remover PKCE verifier:", key, err.message);
-      }
+      // Error leyendo la key: ignorar, no eliminar (puede ser transitorio)
+      // El próximo ciclo de limpieza intentará nuevamente
     }
   }
 }
 
 // Timeout wrapper para promesas
+/**
+ * Wrapper de promesa con timeout controlado.
+ * Evita que una operación bloqueada infinite-loop con el UI.
+ * 
+ * @param promise - La promesa a ejecutar
+ * @param ms - Milisegundos máximo de espera
+ * @param label - Etiqueta para logging (aparece en console.warn si timeout)
+ * @returns Resolved promise or rejects with timeout error
+ */
 function withTimeout(promise, ms, label = "Operación") {
   return Promise.race([
     promise,
@@ -103,12 +100,27 @@ function withTimeout(promise, ms, label = "Operación") {
   ]);
 }
 
-// Determina si un error es de RED (timeout/conexión) y no de autenticación.
-// Los errores de red NO deben cerrar la sesión del usuario.
+// Determina si un error es de RED (timeout/conexión) o de lock y no de autenticación.
+// Los errores de red/lock NO deben cerrar la sesión del usuario.
+/**
+ * Determina si un error es de RED (timeout/conexión) o de lock y no de autenticación.
+ * Los errores de red/lock NO deben cerrar la sesión del usuario.
+ * 
+ * Patrones reconocidos:
+ * - "tardó más de Xms" - timeout operacional
+ * - "failed to fetch" / "networkerror" - fallo de red
+ * - "network request failed" - error de request
+ * - "load failed" - fallo de carga
+ * - "timeout" - timeout general
+ * - "NavigatorLock|lock.*was released| stole it" - bloqueos de session/storage
+ * 
+ * NOTA: Los errores que coincidan con estos patrones se tratan como transitorios
+ * y NO provocan signout forzado del usuario, permitiendo reintentos naturales.
+ */
 function isNetworkErrorLike(err) {
   if (!err) return false;
   const msg = err.message || String(err);
-  return /tardó más de|failed to fetch|networkerror|network request failed|load failed|timeout/i.test(
+  return /tardó más de|failed to fetch|networkerror|network request failed|load failed|timeout|NavigatorLock|lock.*was released| stole it/i.test(
     msg,
   );
 }
@@ -131,41 +143,58 @@ export function AuthProvider({ children }) {
     setError(null);
   }, []);
 
-  const handleAuthError = useCallback(async () => {
+  const handleAuthError = useCallback(async (err) => {
     clearAuth();
-    // Limpiar localStorage de Supabase directamente
-    try {
-      const keys = Object.keys(localStorage);
-      for (const key of keys) {
-        if (
-          key.startsWith("sb-") ||
-          key === "supabase.auth.token"
-        ) {
-          localStorage.removeItem(key);
-        }
-      }
-    } catch (err) {
-      console.warn("AuthProvider: Error limpiando localStorage:", err.message);
+    // Lock errors are transient - don't signOut on the server
+    if (err && isNetworkErrorLike(err)) {
+      return;
     }
     try {
       await supabase.auth.signOut({ scope: "local" });
-    } catch (err) {
-      console.warn("AuthProvider: Error cerrando sesión:", err.message);
+    } catch (signOutErr) {
+      console.warn("AuthProvider: Error cerrando sesión:", signOutErr.message);
     }
   }, [clearAuth]);
 
+  /**
+ * FETCH: Cargar perfil de usuario desde Supabase.
+ * 
+ * PATRÓN: Carga permisos base del rol (JSONB) + permisos granulares desde
+ * role_permissions table. Si falla la segunda por red, se conservan los base.
+ * 
+ * TIMEOUT: 15s configurado para evitar bloqueos en conexiones lentas.
+ * ERROR HANDLING:
+ * - Red/timeout: NO cerrar sesión, permitir reintento (show error UI)
+ * - Perfil no encontrado (maybeSingle null): sesión válida pero sin perfil
+ *   -> Mostrar mensaje "contacta al administrador"
+ * - Error autenticación: cerrar sesión y limpiar
+ * - Cualquier otro error inesperado: cerrar sesión
+ * 
+ * FLOW:
+ * 1. Cargar permisos base del rol desde profiles.roles.permissions (JSONB)
+ * 2. Cargar permisos granulares desde role_permissions table
+ * 3. Combinar y establecer en state.permissions
+ * 4. Si role_permissions falla: conservar solo los base (degradación graceful)
+ */
   const fetchProfile = useCallback(async (userId) => {
     if (fetchingRef.current) return;
     fetchingRef.current = true;
 
     try {
+      // SELECT explícito en vez de * para reducir payload y latencia.
+      // Solo traemos los campos que el UI realmente necesita.
       const { data, error: profileError } = await withTimeout(
         supabase
           .from("profiles")
-          .select(`*, roles (name, permissions), dependencies(name)`)
+          .select(`
+            id, full_name, document_number, email, phone,
+            role_id, dependency_id, avatar_url, is_active,
+            roles (name, permissions),
+            dependencies(name)
+          `)
           .eq("id", userId)
-          .single(),
-        20_000,
+          .maybeSingle(),
+        15_000,
         "fetchProfile",
       );
 
@@ -173,7 +202,7 @@ export function AuthProvider({ children }) {
 
       if (profileError || !data) {
         // Error de RED (timeout/conexión): NO cerrar sesión, dejar reintentar.
-        if (isNetworkErrorLike(profileError) || !profileError) {
+        if (isNetworkErrorLike(profileError)) {
           console.warn(
             "Perfil: error de red al cargar perfil para",
             userId,
@@ -187,9 +216,22 @@ export function AuthProvider({ children }) {
           }
           return;
         }
+
+        // Perfil no encontrado (maybeSingle retorna null): sesión válida pero sin perfil.
+        if (!data && !profileError) {
+          console.warn("Perfil no encontrado para:", userId, "- usuario sin perfil asignado");
+          if (mountedRef.current) {
+            setError(
+              "Tu cuenta no tiene un perfil asignado. " +
+                "Contacta al administrador para que cree tu perfil.",
+            );
+          }
+          return;
+        }
+
         // Error de autenticación/perfil inexistente: sí cerrar sesión.
-        console.error("Perfil no encontrado para:", userId);
-        await handleAuthError();
+        console.error("Error de perfil para:", userId, profileError);
+        await handleAuthError(profileError);
         return;
       }
 
@@ -198,6 +240,15 @@ export function AuthProvider({ children }) {
         await handleAuthError();
         return;
       }
+
+      // Actualizar last_login (fire-and-forget, no bloquea el flujo)
+      supabase
+        .from("profiles")
+        .update({ last_login: new Date().toISOString() })
+        .eq("id", userId)
+        .then(({ error }) => {
+          if (error) console.warn("No se pudo actualizar last_login:", error.message);
+        });
 
       setError(null);
       setProfile(data);
@@ -227,7 +278,7 @@ export function AuthProvider({ children }) {
             .from("role_permissions")
             .select("permission_id, permissions!role_permissions_permission_id_fkey(code)")
             .eq("role_id", data.role_id),
-          20_000,
+          15_000,
           "fetchPermissions",
         );
 
@@ -250,7 +301,6 @@ export function AuthProvider({ children }) {
         );
       }
     } catch (err) {
-      console.error("Error cargando perfil:", err);
       if (!mountedRef.current) return;
 
       // Error de RED/timeout: NO cerrar sesión, permitir reintento.
@@ -267,43 +317,72 @@ export function AuthProvider({ children }) {
         return;
       }
 
-      // Cualquier otro error inesperado: cerrar sesión.
-      await handleAuthError();
+      // Error inesperado (no es de red): log y cerrar sesión.
+      console.error("Error cargando perfil:", err);
+      await handleAuthError(err);
     } finally {
       fetchingRef.current = false;
     }
   }, [handleAuthError]);
 
+  /**
+ * SESSION CHECK: Validar sesión del usuario al montar y en cambios de auth.
+ * 
+ * PATRÓN: 
+ * 1. cleanStaleAuth() - limpiar tokens corruptos antes de verificar
+ * 2. Obtener sesión con timeout generoso (12s)
+ * 3. Validar token con supabase.auth.getUser() (12s)
+ * 4. Si sesión inválida: limpiar y mostrar login
+ * 5. Si sesión válida: fetchProfile(userId)
+ * 
+ * MANEJO DE TIMEOUTS:
+ * - getSession: 12s - si falla, intentar usar caché local
+ * - getUser: 12s - si falla, sesión no confiable, mostrar login
+ * - fetchProfile: 15s - errors de red no cierran sesión
+ * 
+ * EVENTOS onAuthStateChange gestionados:
+ * - SIGNED_IN: cargar perfil nuevo
+ * - SIGNED_OUT: limpiar auth completo
+ * - TOKEN_REFRESHED: actualizar usuario en state
+ * - USER_UPDATED: cargar perfil actualizado
+ */
   useEffect(() => {
     mountedRef.current = true;
 
     const checkSession = async () => {
       try {
-        // Limpiar tokens expirados antes de verificar
+        // Limpiar tokens corruptos antes de verificar
         cleanStaleAuth();
 
-        // Intentar obtener sesión guardada (con timeout)
+        // Intentar obtener sesión guardada (con timeout generoso)
         let session;
         try {
           const result = await withTimeout(
             supabase.auth.getSession(),
-            10_000,
+            12_000,
             "getSession",
           );
           session = result.data?.session;
 
           if (result.error) {
             console.error("Error obteniendo sesión:", result.error);
-            await handleAuthError();
-            return;
+            // Sólo limpiar si no es error de red/lock
+            if (!isNetworkErrorLike(result.error)) {
+              await handleAuthError(result.error);
+            }
+          return;
           }
         } catch {
-          console.warn("Timeout obteniendo sesión, limpiando...");
-          await handleAuthError();
+          // Timeout: la sesión podría estar en localStorage pero no pudimos leerla
+          // NO limpiar - intentar usar lo que haya en localStorage
+          console.warn("Timeout obteniendo sesión, intentando usar caché local...");
+          setError(null);
+          setLoading(false);
           return;
         }
 
         if (!session?.user) {
+          setError(null);
           setLoading(false);
           return;
         }
@@ -313,19 +392,22 @@ export function AuthProvider({ children }) {
         try {
           const userResult = await withTimeout(
             supabase.auth.getUser(),
-            10_000,
+            12_000,
             "getUser",
           );
           validUser = userResult.data?.user;
 
           if (userResult.error || !validUser) {
             console.warn("Sesión inválida, limpiando...");
-            await handleAuthError();
+            await handleAuthError(userResult.error);
             return;
           }
         } catch {
-          console.warn("Timeout validando usuario, limpiando...");
-          await handleAuthError();
+          // Timeout validando: NO usar usuario cacheado - mostrar login
+          // Si no podemos validar con Supabase, la sesión no es confiable
+          console.warn("Timeout validando usuario, mostrando login...");
+          setError(null);
+          setLoading(false);
           return;
         }
 
@@ -334,7 +416,7 @@ export function AuthProvider({ children }) {
         await fetchProfile(validUser.id);
       } catch (err) {
         console.error("Error en checkSession:", err);
-        await handleAuthError();
+        await handleAuthError(err);
       } finally {
         if (mountedRef.current) {
           setLoading(false);
@@ -342,15 +424,7 @@ export function AuthProvider({ children }) {
       }
     };
 
-    // Timeout global: si después de 15s sigue cargando, forzar fin
-    const globalTimeout = setTimeout(() => {
-      if (mountedRef.current) {
-        console.warn("Auth: timeout global alcanzado, forzando fin de carga");
-        setLoading(false);
-      }
-    }, 15_000);
-
-    checkSession().finally(() => clearTimeout(globalTimeout));
+    checkSession();
 
     const { data: listener } = supabase.auth.onAuthStateChange(
       async (event, session) => {
@@ -368,17 +442,6 @@ export function AuthProvider({ children }) {
 
            case "SIGNED_OUT":
             clearAuth();
-            // Asegurar limpieza de localStorage al cerrar sesión
-            try {
-              const keys = Object.keys(localStorage);
-              for (const key of keys) {
-                if (key.startsWith("sb-") || key === "supabase.auth.token") {
-                  localStorage.removeItem(key);
-                }
-              }
-            } catch (err) {
-              console.warn("AuthProvider: Error limpiando localStorage en SIGNED_OUT:", err.message);
-            }
             break;
 
           case "TOKEN_REFRESHED":
@@ -455,17 +518,6 @@ export function AuthProvider({ children }) {
   const signOut = async () => {
     try {
       clearAuth();
-      // Limpiar localStorage de Supabase directamente
-      try {
-        const keys = Object.keys(localStorage);
-        for (const key of keys) {
-          if (key.startsWith("sb-") || key === "supabase.auth.token") {
-            localStorage.removeItem(key);
-          }
-        }
-      } catch (err) {
-        console.warn("AuthProvider: Error limpiando localStorage en signOut:", err.message);
-      }
       await supabase.auth.signOut({ scope: "global" });
     } catch (err) {
       console.warn("AuthProvider: Error en signOut:", err.message);
