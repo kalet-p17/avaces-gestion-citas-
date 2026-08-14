@@ -110,7 +110,14 @@ export default function Login() {
     e.preventDefault();
     setSubmitted(true);
     const result = await signIn(email, password);
-    if (!result.success) {
+    if (result.success) {
+      // Login exitoso - redirigir al dashboard inmediatamente.
+      // El perfil se cargará en background.
+      const dashboardRoute = profile?.roles?.name
+        ? ROLE_CONFIG[profile.roles.name]?.route || "/dashboard"
+        : "/dashboard";
+      navigate(dashboardRoute, { replace: true });
+    } else {
       setSubmitted(false);
     }
   };

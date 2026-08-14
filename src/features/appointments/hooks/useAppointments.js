@@ -48,7 +48,12 @@ export function useAppointments() {
   useEffect(() => {
     if (!user?.id) return;
 
+    // Para profesionales/coordinación, esperar a que el profile tenga dependency_id
+    // para evitar crear el canal con un filtro inválido y luego recrearlo.
+    if (!isAprendiz() && !profile?.dependency_id) return;
+
     let cancelled = false;
+    let channel = null;
 
     const setupChannel = async () => {
       // Remove previous channel fully before creating new one
@@ -66,10 +71,13 @@ export function useAppointments() {
       try {
         const filter = isAprendiz()
           ? `user_id=eq.${user.id}`
-          : `dependency_id=eq.${profile?.dependency_id}`;
+          : `dependency_id=eq.${profile.dependency_id}`;
 
-        const channel = supabase
-          .channel(`appointments:user-${user.id}`)
+        // Usar nombre único por usuario para evitar colisiones
+        const channelName = `realtime:appointments:${user.id}`;
+
+        channel = supabase
+          .channel(channelName)
           .on(
             "postgres_changes",
             {
@@ -79,6 +87,7 @@ export function useAppointments() {
               filter,
             },
             (payload) => {
+              if (cancelled) return;
               const newApt = payload.new;
               const oldApt = payload.old;
 
@@ -99,6 +108,7 @@ export function useAppointments() {
             },
           )
           .subscribe((status) => {
+            if (cancelled) return;
             if (status === "SUBSCRIBED") {
               console.log("Conectado a cambios en tiempo real de citas");
             } else if (status === "CHANNEL_ERROR") {

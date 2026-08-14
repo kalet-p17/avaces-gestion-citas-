@@ -208,6 +208,7 @@ export function AuthProvider({ children }) {
             userId,
             "- se reintentará sin cerrar sesión",
           );
+          // Establecer error pero NO bloquear la UI - el usuario puede reintentar
           if (mountedRef.current) {
             setError(
               "No se pudo cargar tu perfil (problema de conexión). " +
@@ -309,6 +310,7 @@ export function AuthProvider({ children }) {
           "fetchProfile: timeout/error de red, NO se cierra sesión:",
           err.message,
         );
+        // Establecer error pero NO bloquear la UI
         setError(
           "No se pudo cargar tu perfil (problema de conexión). " +
             "Verifica tu internet o que el proyecto de Supabase esté activo, " +
@@ -326,28 +328,63 @@ export function AuthProvider({ children }) {
   }, [handleAuthError]);
 
   /**
- * SESSION CHECK: Validar sesión del usuario al montar y en cambios de auth.
- * 
- * PATRÓN: 
- * 1. cleanStaleAuth() - limpiar tokens corruptos antes de verificar
- * 2. Obtener sesión con timeout generoso (12s)
- * 3. Validar token con supabase.auth.getUser() (12s)
- * 4. Si sesión inválida: limpiar y mostrar login
- * 5. Si sesión válida: fetchProfile(userId)
- * 
- * MANEJO DE TIMEOUTS:
- * - getSession: 12s - si falla, intentar usar caché local
- * - getUser: 12s - si falla, sesión no confiable, mostrar login
- * - fetchProfile: 15s - errors de red no cierran sesión
- * 
- * EVENTOS onAuthStateChange gestionados:
- * - SIGNED_IN: cargar perfil nuevo
- * - SIGNED_OUT: limpiar auth completo
- * - TOKEN_REFRESHED: actualizar usuario en state
- * - USER_UPDATED: cargar perfil actualizado
- */
+   * SESSION CHECK: Validar sesión del usuario al montar y en cambios de auth.
+   * 
+   * PATRÓN: 
+   * 1. cleanStaleAuth() - limpiar tokens corruptos antes de verificar
+   * 2. Obtener sesión con timeout generoso (12s)
+   * 3. Validar token con supabase.auth.getUser() (12s)
+   * 4. Si sesión inválida: limpiar y mostrar login
+   * 5. Si sesión válida: fetchProfile(userId)
+   * 
+   * MANEJO DE TIMEOUTS:
+   * - getSession: 12s - si falla, intentar usar caché local
+   * - getUser: 12s - si falla, usar usuario de sesión cacheada
+   * - fetchProfile: 15s - errors de red no cierran sesión
+   * 
+   * RECUPERACIÓN DE SESIÓN:
+   * - Cuando falla la red, intentamos leer directamente de localStorage
+   * - Si hay usuario válido en cache, lo usamos para cargar el perfil
+   * - Esto permite que la app funcione incluso con problemas de red
+   * 
+   * EVENTOS onAuthStateChange gestionados:
+   * - SIGNED_IN: cargar perfil nuevo
+   * - SIGNED_OUT: limpiar auth completo
+   * - TOKEN_REFRESHED: actualizar usuario en state
+   * - USER_UPDATED: cargar perfil actualizado
+   */
   useEffect(() => {
     mountedRef.current = true;
+
+    // Helper: Intentar leer sesión directamente de localStorage
+    // Supabase almacena el token con esta estructura:
+    // { "access_token": "...", "refresh_token": "...", "expires_at": ..., "user": { ... } }
+    const getCachedSession = () => {
+      try {
+        const projectRef = import.meta.env.VITE_SUPABASE_PROJECT_REF;
+        if (!projectRef) return null;
+        
+        const storageKey = `sb-${projectRef}-auth-token`;
+        const raw = localStorage.getItem(storageKey);
+        if (!raw) return null;
+        
+        const parsed = JSON.parse(raw);
+        
+        // La sesión puede estar en la raíz (formato moderno) o en current_session (formato legacy)
+        const session = parsed?.current_session || parsed;
+        
+        if (!session?.access_token || !session?.user) return null;
+        
+        // Verificar si el token no está expirado hace más de 1 hora
+        if (session.expires_at && session.expires_at * 1000 < Date.now() - 3600_000) {
+          return null;
+        }
+        
+        return session;
+      } catch {
+        return null;
+      }
+    };
 
     const checkSession = async () => {
       try {
@@ -369,13 +406,29 @@ export function AuthProvider({ children }) {
             // Sólo limpiar si no es error de red/lock
             if (!isNetworkErrorLike(result.error)) {
               await handleAuthError(result.error);
+            return;
             }
-          return;
           }
         } catch {
           // Timeout: la sesión podría estar en localStorage pero no pudimos leerla
-          // NO limpiar - intentar usar lo que haya en localStorage
+          // Intentar usar lo que haya en localStorage directamente
           console.warn("Timeout obteniendo sesión, intentando usar caché local...");
+          const cachedSession = getCachedSession();
+          if (cachedSession?.user) {
+            console.log("Usando sesión cacheada de localStorage");
+            setUser(cachedSession.user);
+            // Intentar cargar el perfil (si falla, el usuario al menos ve la UI)
+            try {
+              await fetchProfile(cachedSession.user.id);
+            } catch {
+              console.warn("Error cargando perfil desde caché");
+            }
+            if (mountedRef.current) {
+              setLoading(false);
+            }
+            return;
+          }
+          // No hay sesión cacheada, mostrar login
           setError(null);
           setLoading(false);
           return;
@@ -403,17 +456,29 @@ export function AuthProvider({ children }) {
             return;
           }
         } catch {
-          // Timeout validando: NO usar usuario cacheado - mostrar login
-          // Si no podemos validar con Supabase, la sesión no es confiable
-          console.warn("Timeout validando usuario, mostrando login...");
-          setError(null);
-          setLoading(false);
-          return;
+          // Timeout validando: intentar usar el usuario de la sesión local
+          console.warn("Timeout validando usuario, intentando usar sesión local...");
+          validUser = session.user;
+          if (!validUser) {
+            setError(null);
+            setLoading(false);
+            return;
+          }
         }
 
-        // Sesión válida
+        // Sesión válida - establecer usuario y permitir que la UI cargue
         setUser(validUser);
-        await fetchProfile(validUser.id);
+        
+        // Importante: establecer loading=false ANTES de fetchProfile
+        // para que la UI se renderice mientras el perfil carga en background.
+        if (mountedRef.current) {
+          setLoading(false);
+        }
+        
+        // Cargar perfil en background, sin bloquear la UI
+        fetchProfile(validUser.id).catch(() => {
+          console.warn("checkSession: fetchProfile falló, se continuará con datos limitados");
+        });
       } catch (err) {
         console.error("Error en checkSession:", err);
         await handleAuthError(err);
@@ -432,11 +497,11 @@ export function AuthProvider({ children }) {
           case "SIGNED_IN":
             if (session?.user) {
               setUser(session.user);
-              try {
-                await fetchProfile(session.user.id);
-              } catch {
-                console.warn("Error cargando perfil en SIGNED_IN");
-              }
+              // Cargar perfil en background, sin bloquear la UI.
+              // Si falla, el usuario igual puede navegar (con datos limitados).
+              fetchProfile(session.user.id).catch(() => {
+                console.warn("SIGNED_IN: fetchProfile falló, se_continuará con datos limitados");
+              });
             }
             break;
 
